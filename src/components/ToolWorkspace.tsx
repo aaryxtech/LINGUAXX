@@ -79,7 +79,7 @@ export function ToolWorkspace({
       <section className="relative overflow-hidden border-b border-[#E7E0D4] dark:border-[#2E2923]">
         <FloatingBalloonsSky variant="banner" />
 
-        <div className="relative max-w-[1140px] mx-auto px-4 sm:px-8 lg:px-10 pt-5 sm:pt-7 pb-10 sm:pb-12">
+        <div className="relative w-full px-4 sm:px-6 lg:px-10 xl:px-12 pt-5 sm:pt-7 pb-10 sm:pb-12">
           {/* Sub-navigation bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-5 border-b border-[#E7E0D4]/80 dark:border-[#2E2923]">
             <button
@@ -133,7 +133,7 @@ export function ToolWorkspace({
       </section>
 
       {/* Main Tool Workspace */}
-      <div className="max-w-[1140px] mx-auto px-4 sm:px-8 lg:px-10 py-6 sm:py-9">
+      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-6 sm:py-9">
         {activeTool === "translator" && <TranslatorTool />}
         {activeTool === "grammar" && <GrammarTool />}
         {activeTool === "rewrite" && <RewriteTool />}

@@ -66,9 +66,9 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#FAF6EF] dark:bg-[#141210] text-[#171717] dark:text-[#F5F0E6] overflow-x-clip transition-colors duration-200">
       {/* Top Header Bar */}
       <header className="sticky top-0 z-30 bg-[#FAF6EF]/95 dark:bg-[#141210]/95 backdrop-blur-xs border-b border-[#E7E0D4] dark:border-[#2E2923] transition-colors duration-200">
-        <div className="max-w-[1140px] mx-auto flex items-stretch justify-between">
+        <div className="w-full flex items-stretch justify-between">
           {/* Left Brand Block with vertical divider */}
-          <div className="flex items-center border-r border-[#E7E0D4] dark:border-[#2E2923] px-4 sm:px-8 lg:px-10 py-3 sm:py-4">
+          <div className="flex items-center border-r border-[#E7E0D4] dark:border-[#2E2923] px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
             <button
               type="button"
               onClick={() => navigateToTool(null)}
@@ -82,7 +82,7 @@ export default function App() {
           </div>
 
           {/* Right Single Orange Theme Toggle + Animated 3-Line Menu Pill Button */}
-          <div className="relative flex items-center gap-2 sm:gap-2.5 px-4 sm:px-8 lg:px-10 py-2.5 sm:py-3">
+          <div className="relative flex items-center gap-2 sm:gap-2.5 px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3">
             {/* Single Animated Orange Theme Toggle (matches Pixel L logo palette) */}
             <button
               type="button"
@@ -153,7 +153,7 @@ export default function App() {
                 />
                 <nav
                   aria-label="LINGUAX tools navigation"
-                  className="animate-drawer-in absolute right-4 sm:right-8 lg:right-10 top-full mt-2.5 z-40 w-64 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#FDFBF7] dark:bg-[#1E1A17] border border-[#E2D9CA] dark:border-[#342E27] shadow-[0_16px_38px_rgba(20,18,14,0.16)] dark:shadow-[0_18px_42px_rgba(0,0,0,0.55)] p-2"
+                  className="animate-drawer-in absolute right-4 sm:right-6 lg:right-8 top-full mt-2.5 z-40 w-64 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#FDFBF7] dark:bg-[#1E1A17] border border-[#E2D9CA] dark:border-[#342E27] shadow-[0_16px_38px_rgba(20,18,14,0.16)] dark:shadow-[0_18px_42px_rgba(0,0,0,0.55)] p-2"
                 >
 
                   <button
@@ -245,7 +245,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="bg-[#FAF6EF] dark:bg-[#141210] transition-colors duration-200">
-        <div className="max-w-[1140px] mx-auto px-4 sm:px-8 lg:px-10 py-5 sm:py-7 flex items-center justify-between gap-4">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-7 flex items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 min-w-0">
             <button
               type="button"

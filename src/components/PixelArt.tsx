@@ -399,7 +399,7 @@ export function PixelCastleTerrain({
 }) {
   return (
     <div
-      className={`flex items-end justify-between gap-4 w-full max-w-[1280px] mx-auto ${className}`}
+      className={`flex items-end justify-between gap-4 w-full ${className}`}
       aria-hidden="true"
     >
       {/* Left stepped orange/yellow pixel terrain */}

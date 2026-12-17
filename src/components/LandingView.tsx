@@ -56,19 +56,19 @@ export function LandingView({ onSelectTool }: LandingViewProps) {
       <section className="relative overflow-hidden border-b border-[#E7E0D4] dark:border-[#2E2923]">
         <FloatingBalloonsSky variant="hero" />
 
-        <div className="relative max-w-[1140px] mx-auto px-4 sm:px-8 lg:px-10 pt-8 sm:pt-14 pb-24 sm:pb-28">
+        <div className="relative w-full px-4 sm:px-6 lg:px-10 xl:px-12 pt-8 sm:pt-14 pb-24 sm:pb-28">
           {/* Pixel Flag */}
           <div className="mb-3">
             <PixelFlag className="w-6 h-6 sm:w-7 sm:h-7" />
           </div>
 
           {/* Hero Headline */}
-          <h1 className="font-display text-[clamp(2.25rem,7.5vw,3.85rem)] leading-[1.03] font-bold tracking-[-0.03em] text-[#151515] dark:text-[#F5F0E6] max-w-xl pr-16 sm:pr-28 text-balance">
+          <h1 className="font-display text-[clamp(2.25rem,7.5vw,3.95rem)] leading-[1.03] font-bold tracking-[-0.03em] text-[#151515] dark:text-[#F5F0E6] max-w-2xl pr-16 sm:pr-32 text-balance">
             Words without barriers.
           </h1>
 
           {/* Hero Subtitle */}
-          <p className="mt-4 sm:mt-5 text-[15.5px] sm:text-[18px] md:text-[19px] leading-[1.5] text-[#5E5A53] dark:text-[#ABA396] max-w-md pr-6 sm:pr-0">
+          <p className="mt-4 sm:mt-5 text-[15.5px] sm:text-[18px] md:text-[19px] leading-[1.5] text-[#5E5A53] dark:text-[#ABA396] max-w-xl pr-6 sm:pr-0">
             A smarter way to translate, correct, rewrite and transliterate.
           </p>
 
@@ -119,7 +119,7 @@ export function LandingView({ onSelectTool }: LandingViewProps) {
       </section>
 
       {/* Choose your tool Section */}
-      <section className="max-w-[1140px] mx-auto px-4 sm:px-8 lg:px-10 pt-9 sm:pt-12 pb-6">
+      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 pt-9 sm:pt-12 pb-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2 sm:gap-4 mb-5 sm:mb-8">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <span
@@ -136,7 +136,7 @@ export function LandingView({ onSelectTool }: LandingViewProps) {
         </div>
 
         {/* 2x2 Grid of Tool Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 lg:gap-6">
           {TOOL_CARDS.map((card) => (
             <button
               key={card.id}
