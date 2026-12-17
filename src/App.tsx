@@ -541,8 +541,8 @@ export default function App() {
         )}
       </main>
 
-      {/* Footer (extra bottom space on phone & tablet for bottom navigation dock) */}
-      <footer className="bg-[#FAF6EF] dark:bg-[#141210] transition-colors duration-200 pb-20 lg:pb-0">
+      {/* Footer */}
+      <footer className="bg-[#FAF6EF] dark:bg-[#141210] transition-colors duration-200">
         {/* Multi-Column Brand, Navigate & Features Footer Section */}
         <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-9 sm:py-12 border-b border-[#E7E0D4] dark:border-[#2E2923]">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-10">
@@ -714,109 +714,6 @@ export default function App() {
           <PixelFourPointStar className="w-6 h-6 sm:w-7 sm:h-7 shrink-0" />
         </div>
       </footer>
-
-      {/* Sticky Phone & Tablet Bottom Navigation Dock */}
-      <nav
-        aria-label="Phone and tablet navigation"
-        className="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-[#FAF6EF]/95 dark:bg-[#141210]/95 backdrop-blur-md border-t border-[#E7E0D4] dark:border-[#2E2923] pb-[env(safe-area-inset-bottom)]"
-      >
-        <div className="grid grid-cols-7 items-stretch h-15 sm:h-16 px-1 sm:px-4">
-          <button
-            type="button"
-            disabled={!canGoBack}
-            onClick={handleBack}
-            className="flex flex-col items-center justify-center gap-0.5 text-[9.5px] sm:text-[11px] font-medium text-[#5F5B54] dark:text-[#ABA396] disabled:opacity-35 disabled:cursor-not-allowed active:scale-95 transition-all cursor-pointer px-0.5"
-          >
-            <ArrowLeft className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-            <span className="whitespace-nowrap">Back</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigateTo("home")}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[9.5px] sm:text-[11px] font-medium transition-colors cursor-pointer px-0.5 ${
-              activeView === "home"
-                ? "text-[#EA580C] dark:text-[#FBBF24] font-semibold"
-                : "text-[#5F5B54] dark:text-[#ABA396]"
-            }`}
-          >
-            <Home className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-            <span className="whitespace-nowrap">Home</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigateTo("translator")}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[9.5px] sm:text-[11px] font-medium transition-colors cursor-pointer px-0.5 ${
-              activeView === "translator"
-                ? "text-[#EA580C] dark:text-[#FBBF24] font-semibold"
-                : "text-[#5F5B54] dark:text-[#ABA396]"
-            }`}
-          >
-            <Globe className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-            <span className="whitespace-nowrap">Translate</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigateTo("grammar")}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[9.5px] sm:text-[11px] font-medium transition-colors cursor-pointer px-0.5 ${
-              activeView === "grammar"
-                ? "text-[#EA580C] dark:text-[#FBBF24] font-semibold"
-                : "text-[#5F5B54] dark:text-[#ABA396]"
-            }`}
-          >
-            <Check className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-            <span className="whitespace-nowrap">Grammar</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigateTo("rewrite")}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[9.5px] sm:text-[11px] font-medium transition-colors cursor-pointer px-0.5 ${
-              activeView === "rewrite"
-                ? "text-[#EA580C] dark:text-[#FBBF24] font-semibold"
-                : "text-[#5F5B54] dark:text-[#ABA396]"
-            }`}
-          >
-            <PenLine className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-            <span className="whitespace-nowrap">Rewrite</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigateTo("transliteration")}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[9.5px] sm:text-[11px] font-medium transition-colors cursor-pointer px-0.5 ${
-              activeView === "transliteration"
-                ? "text-[#EA580C] dark:text-[#FBBF24] font-semibold"
-                : "text-[#5F5B54] dark:text-[#ABA396]"
-            }`}
-          >
-            <Languages className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-            <span className="whitespace-nowrap">Script</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigateTo("history")}
-            className={`relative flex flex-col items-center justify-center gap-0.5 text-[9.5px] sm:text-[11px] font-medium transition-colors cursor-pointer px-0.5 ${
-              activeView === "history"
-                ? "text-[#EA580C] dark:text-[#FBBF24] font-semibold"
-                : "text-[#5F5B54] dark:text-[#ABA396]"
-            }`}
-          >
-            <span className="relative">
-              <History className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-              {historyItems.length > 0 && (
-                <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-[#FF7A00] text-white text-[9px] font-bold flex items-center justify-center leading-none">
-                  {historyItems.length > 9 ? "9+" : historyItems.length}
-                </span>
-              )}
-            </span>
-            <span className="whitespace-nowrap">History</span>
-          </button>
-        </div>
-      </nav>
     </div>
   );
 }
