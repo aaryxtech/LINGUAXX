@@ -12,6 +12,15 @@ import {
 } from "lucide-react";
 import { WORLD_LANGUAGES } from "../../data/languages";
 import { postToolApi } from "../../lib/api";
+import {
+  addHistoryItem,
+  clearToolHistory,
+  HISTORY_UPDATED_EVENT,
+  loadAllHistory,
+  loadDraft,
+  saveDraft,
+  type RecentHistoryItem,
+} from "../../lib/history";
 import { TranslatorCardIcon } from "../PixelArt";
 
 interface TranslationResult {
@@ -20,17 +29,6 @@ interface TranslationResult {
   romanization: string;
   notes: string;
 }
-
-interface HistoryEntry {
-  id: string;
-  sourceText: string;
-  translatedText: string;
-  sourceLang: string;
-  targetLang: string;
-  timestamp: number;
-}
-
-const HISTORY_KEY = "linguax_translator_history_v1";
 
 const SAMPLE_PRESETS = [
   {
@@ -155,30 +153,64 @@ function LanguagePicker({
   );
 }
 
-export function TranslatorTool() {
-  const [sourceLang, setSourceLang] = useState("Auto-detect");
-  const [targetLang, setTargetLang] = useState("Spanish");
-  const [inputText, setInputText] = useState("");
+export function TranslatorTool({
+  restoreItem,
+}: {
+  restoreItem?: RecentHistoryItem | null;
+}) {
+  const initialDraft = loadDraft("translator", {
+    sourceLang: "Auto-detect",
+    targetLang: "Spanish",
+    inputText: "",
+  });
+
+  const [sourceLang, setSourceLang] = useState(initialDraft.sourceLang);
+  const [targetLang, setTargetLang] = useState(initialDraft.targetLang);
+  const [inputText, setInputText] = useState(initialDraft.inputText);
   const [result, setResult] = useState<TranslationResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [history, setHistory] = useState<HistoryEntry[]>(() => {
-    try {
-      const saved = localStorage.getItem(HISTORY_KEY);
-      return saved ? (JSON.parse(saved) as HistoryEntry[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [history, setHistory] = useState<RecentHistoryItem[]>(() =>
+    loadAllHistory().filter((item) => item.tool === "translator").slice(0, 8)
+  );
 
   useEffect(() => {
-    try {
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-    } catch {
-      // Ignore storage write failure
+    const sync = () => {
+      setHistory(
+        loadAllHistory().filter((item) => item.tool === "translator").slice(0, 8)
+      );
+    };
+    window.addEventListener(HISTORY_UPDATED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(HISTORY_UPDATED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    saveDraft("translator", { sourceLang, targetLang, inputText });
+  }, [sourceLang, targetLang, inputText]);
+
+  useEffect(() => {
+    if (!restoreItem || restoreItem.tool !== "translator") return;
+    setInputText(restoreItem.inputText);
+    if (restoreItem.meta?.sourceLang) {
+      setSourceLang(restoreItem.meta.sourceLang);
     }
-  }, [history]);
+    if (restoreItem.meta?.targetLang) {
+      setTargetLang(restoreItem.meta.targetLang);
+    }
+    setResult({
+      translatedText: restoreItem.outputText,
+      detectedLanguage:
+        restoreItem.meta?.detectedLanguage || restoreItem.meta?.sourceLang || "Auto-detect",
+      romanization: restoreItem.meta?.romanization || "",
+      notes: restoreItem.meta?.notes || "",
+    });
+    setError(null);
+  }, [restoreItem]);
 
   async function handleTranslate() {
     if (!inputText.trim()) {
@@ -196,15 +228,20 @@ export function TranslatorTool() {
       });
 
       setResult(data);
-      const entry: HistoryEntry = {
-        id: `${Date.now()}`,
-        sourceText: inputText.trim(),
-        translatedText: data.translatedText,
-        sourceLang: data.detectedLanguage || sourceLang,
-        targetLang,
-        timestamp: Date.now(),
-      };
-      setHistory((prev) => [entry, ...prev].slice(0, 8));
+      const detected = data.detectedLanguage || sourceLang;
+      addHistoryItem({
+        tool: "translator",
+        title: `${detected} → ${targetLang}`,
+        inputText: inputText.trim(),
+        outputText: data.translatedText,
+        meta: {
+          sourceLang,
+          targetLang,
+          detectedLanguage: detected,
+          romanization: data.romanization,
+          notes: data.notes,
+        },
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to translate.");
     } finally {
@@ -453,7 +490,7 @@ export function TranslatorTool() {
             </div>
             <button
               type="button"
-              onClick={() => setHistory([])}
+              onClick={() => clearToolHistory("translator")}
               className="inline-flex items-center gap-1 text-[12px] text-[#7A746A] dark:text-[#9A9184] hover:text-[#DC2626] dark:hover:text-[#F87171] cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -466,28 +503,29 @@ export function TranslatorTool() {
                 key={item.id}
                 type="button"
                 onClick={() => {
-                  setInputText(item.sourceText);
-                  setTargetLang(item.targetLang);
+                  setInputText(item.inputText);
+                  if (item.meta?.targetLang) {
+                    setTargetLang(item.meta.targetLang);
+                  }
                   setResult({
-                    translatedText: item.translatedText,
-                    detectedLanguage: item.sourceLang,
-                    romanization: "",
-                    notes: "",
+                    translatedText: item.outputText,
+                    detectedLanguage:
+                      item.meta?.detectedLanguage || item.meta?.sourceLang || "Auto-detect",
+                    romanization: item.meta?.romanization || "",
+                    notes: item.meta?.notes || "",
                   });
                 }}
                 className="w-full text-left py-2.5 hover:bg-white dark:hover:bg-[#231F1B] px-2 -mx-2 rounded-lg transition-colors cursor-pointer"
               >
                 <div className="flex items-center justify-between text-[11.5px] text-[#7A746A] dark:text-[#9A9184] mb-0.5">
-                  <span>
-                    {item.sourceLang} → {item.targetLang}
-                  </span>
+                  <span>{item.title}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13.5px]">
                   <span className="truncate text-[#5F5B54] dark:text-[#ABA396]">
-                    {item.sourceText}
+                    {item.inputText}
                   </span>
                   <span className="truncate font-medium text-[#171717] dark:text-[#F5F0E6]">
-                    {item.translatedText}
+                    {item.outputText}
                   </span>
                 </div>
               </button>

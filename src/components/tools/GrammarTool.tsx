@@ -1,6 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Check, CheckCheck, Copy, Loader2, X } from "lucide-react";
 import { postToolApi } from "../../lib/api";
+import {
+  addHistoryItem,
+  loadDraft,
+  saveDraft,
+  type RecentHistoryItem,
+} from "../../lib/history";
 import { GrammarCardIcon } from "../PixelArt";
 
 interface GrammarIssue {
@@ -38,13 +44,40 @@ const DIALECTS = [
   "Italian",
 ];
 
-export function GrammarTool() {
-  const [text, setText] = useState("");
-  const [language, setLanguage] = useState("Auto-detect");
+export function GrammarTool({
+  restoreItem,
+}: {
+  restoreItem?: RecentHistoryItem | null;
+}) {
+  const initialDraft = loadDraft("grammar", {
+    text: "",
+    language: "Auto-detect",
+  });
+
+  const [text, setText] = useState(initialDraft.text);
+  const [language, setLanguage] = useState(initialDraft.language);
   const [result, setResult] = useState<GrammarResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    saveDraft("grammar", { text, language });
+  }, [text, language]);
+
+  useEffect(() => {
+    if (!restoreItem || restoreItem.tool !== "grammar") return;
+    setText(restoreItem.inputText);
+    if (restoreItem.meta?.language) {
+      setLanguage(restoreItem.meta.language);
+    }
+    setResult({
+      correctedText: restoreItem.outputText,
+      summary: restoreItem.meta?.summary || "Restored from history.",
+      issues: [],
+    });
+    setError(null);
+  }, [restoreItem]);
 
   async function handleCheck() {
     if (!text.trim()) {
@@ -60,6 +93,16 @@ export function GrammarTool() {
         language,
       });
       setResult(data);
+      addHistoryItem({
+        tool: "grammar",
+        title: `${language} · ${data.issues.length} ${data.issues.length === 1 ? "issue" : "issues"}`,
+        inputText: text.trim(),
+        outputText: data.correctedText,
+        meta: {
+          language,
+          summary: data.summary,
+        },
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to check grammar.");
     } finally {

@@ -1,7 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowRight, Check, Copy, Loader2, PenLine, X } from "lucide-react";
 import { REWRITE_STYLES } from "../../data/languages";
 import { postToolApi } from "../../lib/api";
+import {
+  addHistoryItem,
+  loadDraft,
+  saveDraft,
+  type RecentHistoryItem,
+} from "../../lib/history";
 import { RewriteCardIcon } from "../PixelArt";
 
 interface RewriteResult {
@@ -15,14 +21,41 @@ const LENGTH_OPTIONS = ["Keep Similar", "Shorter", "More Detailed"] as const;
 const SAMPLE_DRAFT =
   "Just wanted to check in and see if you guys had time to look at the proposal we sent last week. Let us know what you think so we can move forward.";
 
-export function RewriteTool() {
-  const [text, setText] = useState("");
-  const [style, setStyle] = useState<string>("Professional");
-  const [length, setLength] = useState<string>("Keep Similar");
+export function RewriteTool({
+  restoreItem,
+}: {
+  restoreItem?: RecentHistoryItem | null;
+}) {
+  const initialDraft = loadDraft("rewrite", {
+    text: "",
+    style: "Professional",
+    length: "Keep Similar",
+  });
+
+  const [text, setText] = useState(initialDraft.text);
+  const [style, setStyle] = useState<string>(initialDraft.style);
+  const [length, setLength] = useState<string>(initialDraft.length);
   const [result, setResult] = useState<RewriteResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    saveDraft("rewrite", { text, style, length });
+  }, [text, style, length]);
+
+  useEffect(() => {
+    if (!restoreItem || restoreItem.tool !== "rewrite") return;
+    setText(restoreItem.inputText);
+    if (restoreItem.meta?.style) setStyle(restoreItem.meta.style);
+    if (restoreItem.meta?.length) setLength(restoreItem.meta.length);
+    setResult({
+      rewrittenText: restoreItem.outputText,
+      alternatives: restoreItem.meta?.alternatives || [],
+      toneSummary: restoreItem.meta?.toneSummary || "",
+    });
+    setError(null);
+  }, [restoreItem]);
 
   async function handleRewrite() {
     if (!text.trim()) {
@@ -39,6 +72,18 @@ export function RewriteTool() {
         length,
       });
       setResult(data);
+      addHistoryItem({
+        tool: "rewrite",
+        title: `${style} · ${length}`,
+        inputText: text.trim(),
+        outputText: data.rewrittenText,
+        meta: {
+          style,
+          length,
+          alternatives: data.alternatives,
+          toneSummary: data.toneSummary,
+        },
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to rewrite text.");
     } finally {

@@ -6,6 +6,7 @@ import {
   PixelCastleTerrain,
   PixelFlag,
 } from "./PixelArt";
+import type { RecentHistoryItem } from "../lib/history";
 import { TranslatorTool } from "./tools/TranslatorTool";
 import { GrammarTool } from "./tools/GrammarTool";
 import { RewriteTool } from "./tools/RewriteTool";
@@ -13,8 +14,9 @@ import { TransliterationTool } from "./tools/TransliterationTool";
 
 interface ToolWorkspaceProps {
   activeTool: ToolId;
+  restoreItem?: RecentHistoryItem | null;
   onSelectTool: (tool: ToolId) => void;
-  onBackHome: () => void;
+  onBack: () => void;
 }
 
 const TOOL_TABS: Array<{
@@ -68,8 +70,9 @@ const TOOL_BANNERS: Record<
 
 export function ToolWorkspace({
   activeTool,
+  restoreItem,
   onSelectTool,
-  onBackHome,
+  onBack,
 }: ToolWorkspaceProps) {
   const banner = TOOL_BANNERS[activeTool];
 
@@ -84,11 +87,11 @@ export function ToolWorkspace({
           <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-5 border-b border-[#E7E0D4]/80 dark:border-[#2E2923]">
             <button
               type="button"
-              onClick={onBackHome}
+              onClick={onBack}
               className="inline-flex items-center gap-1.5 min-h-[40px] text-[13.5px] font-semibold text-[#5F5B54] dark:text-[#ABA396] hover:text-[#171717] dark:hover:text-[#F5F0E6] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Back to all tools</span>
+              <span>Back</span>
             </button>
 
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
@@ -134,10 +137,10 @@ export function ToolWorkspace({
 
       {/* Main Tool Workspace */}
       <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-6 sm:py-9">
-        {activeTool === "translator" && <TranslatorTool />}
-        {activeTool === "grammar" && <GrammarTool />}
-        {activeTool === "rewrite" && <RewriteTool />}
-        {activeTool === "transliteration" && <TransliterationTool />}
+        {activeTool === "translator" && <TranslatorTool restoreItem={restoreItem} />}
+        {activeTool === "grammar" && <GrammarTool restoreItem={restoreItem} />}
+        {activeTool === "rewrite" && <RewriteTool restoreItem={restoreItem} />}
+        {activeTool === "transliteration" && <TransliterationTool restoreItem={restoreItem} />}
       </div>
 
       {/* Lower Decorative Pixel Landscape shared across all 4 tool pages */}

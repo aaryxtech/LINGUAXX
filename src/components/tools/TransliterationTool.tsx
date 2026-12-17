@@ -1,7 +1,13 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeftRight, Check, Copy, Loader2, X } from "lucide-react";
 import { NATIVE_SCRIPTS } from "../../data/languages";
 import { postToolApi } from "../../lib/api";
+import {
+  addHistoryItem,
+  loadDraft,
+  saveDraft,
+  type RecentHistoryItem,
+} from "../../lib/history";
 import { TransliterationCardIcon } from "../PixelArt";
 
 interface WordMapItem {
@@ -16,10 +22,22 @@ interface TransliterationResult {
   wordMap: WordMapItem[];
 }
 
-export function TransliterationTool() {
-  const [selectedScriptId, setSelectedScriptId] = useState(NATIVE_SCRIPTS[0].id);
-  const [direction, setDirection] = useState<"to-native" | "to-latin">("to-native");
-  const [text, setText] = useState("");
+export function TransliterationTool({
+  restoreItem,
+}: {
+  restoreItem?: RecentHistoryItem | null;
+}) {
+  const initialDraft = loadDraft("transliteration", {
+    selectedScriptId: NATIVE_SCRIPTS[0].id,
+    direction: "to-native" as "to-native" | "to-latin",
+    text: "",
+  });
+
+  const [selectedScriptId, setSelectedScriptId] = useState(initialDraft.selectedScriptId);
+  const [direction, setDirection] = useState<"to-native" | "to-latin">(
+    initialDraft.direction
+  );
+  const [text, setText] = useState(initialDraft.text);
   const [result, setResult] = useState<TransliterationResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +47,27 @@ export function TransliterationTool() {
     () => NATIVE_SCRIPTS.find((s) => s.id === selectedScriptId) || NATIVE_SCRIPTS[0],
     [selectedScriptId]
   );
+
+  useEffect(() => {
+    saveDraft("transliteration", { selectedScriptId, direction, text });
+  }, [selectedScriptId, direction, text]);
+
+  useEffect(() => {
+    if (!restoreItem || restoreItem.tool !== "transliteration") return;
+    setText(restoreItem.inputText);
+    if (restoreItem.meta?.scriptId) {
+      setSelectedScriptId(restoreItem.meta.scriptId);
+    }
+    if (restoreItem.meta?.direction) {
+      setDirection(restoreItem.meta.direction);
+    }
+    setResult({
+      transliteratedText: restoreItem.outputText,
+      phoneticGuide: restoreItem.meta?.phoneticGuide || "",
+      wordMap: [],
+    });
+    setError(null);
+  }, [restoreItem]);
 
   async function handleTransliterate() {
     if (!text.trim()) {
@@ -45,6 +84,20 @@ export function TransliterationTool() {
         direction,
       });
       setResult(data);
+      addHistoryItem({
+        tool: "transliteration",
+        title:
+          direction === "to-native"
+            ? `Latin → ${selectedScriptId}`
+            : `${selectedScriptId} → Latin`,
+        inputText: text.trim(),
+        outputText: data.transliteratedText,
+        meta: {
+          scriptId: selectedScriptId,
+          direction,
+          phoneticGuide: data.phoneticGuide,
+        },
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to transliterate.");
     } finally {
