@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
   ArrowRight,
   Check,
   Globe,
@@ -240,17 +239,8 @@ export default function App() {
         <div className="w-full flex items-stretch justify-between">
           {/* Left Brand Block + Phone/Tablet Back & Forward Controls */}
           <div className="flex items-center gap-2 sm:gap-3 border-r border-[#E7E0D4] dark:border-[#2E2923] px-3 sm:px-6 lg:px-8 py-2.5 sm:py-4 min-w-0">
-            {/* Phone & Tablet Quick Back/Forward Navigation */}
+            {/* Phone & Tablet Quick Navigation */}
             <div className="flex lg:hidden items-center gap-1 shrink-0">
-              <button
-                type="button"
-                aria-label="Go back"
-                disabled={!canGoBack}
-                onClick={handleBack}
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#E2D9CA] dark:border-[#38322B] bg-white/80 dark:bg-[#1C1916] text-[#171717] dark:text-[#F5F0E6] disabled:opacity-35 disabled:cursor-not-allowed active:scale-95 transition-all cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
               <button
                 type="button"
                 aria-label="Go forward"
