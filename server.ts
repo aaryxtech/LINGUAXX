@@ -1,5 +1,6 @@
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
+import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 import path from "node:path";
 import fs from "node:fs";
@@ -11,7 +12,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
-const DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash";
+const OPENROUTER_MODEL_CHAIN = [
+  "google/gemini-2.5-flash",
+  "openai/gpt-4o-mini",
+  "openrouter/auto",
+];
+const GEMINI_FALLBACK_MODEL = "gemini-4-hydrogen";
 const MAX_TEXT_LENGTH = 12000;
 const MAX_LABEL_LENGTH = 64;
 const REQUEST_TIMEOUT_MS = 30000;
@@ -38,18 +44,31 @@ function redactSecrets(text: string): string {
     .replace(/Bearer\s+[a-zA-Z0-9._-]+/gi, "Bearer [REDACTED]");
 }
 
-function getOpenRouterConfig(): { apiKey: string; model: string; referer: string } {
-  const apiKey = process.env.OPENROUTER_API_KEY?.trim() || "";
-  if (
-    !apiKey ||
-    apiKey === "MY_OPENROUTER_API_KEY" ||
-    apiKey === "YOUR_OPENROUTER_API_KEY"
-  ) {
-    throw new Error("OPENROUTER_API_KEY_MISSING");
+function resolveOpenRouterKey(): string {
+  const candidates = [
+    process.env.OPENROUTER_API_KEY,
+    process.env.OPEN_ROUTER_API_KEY,
+    process.env.OPENROUTER_KEY,
+  ];
+  for (const candidate of candidates) {
+    const val = candidate?.trim();
+    if (
+      val &&
+      val !== "MY_OPENROUTER_API_KEY" &&
+      val !== "YOUR_OPENROUTER_API_KEY"
+    ) {
+      return val;
+    }
   }
-  const model = process.env.OPENROUTER_MODEL?.trim() || DEFAULT_OPENROUTER_MODEL;
-  const referer = process.env.APP_URL?.trim() || "http://localhost:3000";
-  return { apiKey, model, referer };
+  return "";
+}
+
+function resolveGeminiKey(): string {
+  const val = process.env.GEMINI_API_KEY?.trim();
+  if (!val || val === "MY_GEMINI_API_KEY") {
+    return "";
+  }
+  return val;
 }
 
 class UpstreamHttpError extends Error {
@@ -61,11 +80,11 @@ class UpstreamHttpError extends Error {
 }
 
 function formatApiError(error: unknown): { status: number; message: string } {
-  if (error instanceof Error && error.message === "OPENROUTER_API_KEY_MISSING") {
+  if (error instanceof Error && error.message === "NO_AI_KEY_CONFIGURED") {
     return {
       status: 503,
       message:
-        "OpenRouter API key is not configured. Please set OPENROUTER_API_KEY in Settings > Secrets.",
+        "OpenRouter API key is not configured. Please add OPENROUTER_API_KEY in Settings > Secrets.",
     };
   }
   if (error instanceof Error && error.name === "TimeoutError") {
@@ -107,18 +126,34 @@ function formatApiError(error: unknown): { status: number; message: string } {
   };
 }
 
+function extractMessageText(content: unknown): string {
+  if (typeof content === "string") {
+    return content;
+  }
+  if (Array.isArray(content)) {
+    return content
+      .map((part) => {
+        if (part && typeof part === "object" && "text" in part) {
+          const text = (part as { text?: unknown }).text;
+          return typeof text === "string" ? text : "";
+        }
+        return "";
+      })
+      .join("");
+  }
+  return "";
+}
+
 function extractJsonString(raw: string): string {
-  const trimmed = raw.trim();
-  const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-  if (fenced && fenced[1]) {
-    return fenced[1].trim();
-  }
-  const firstBrace = trimmed.indexOf("{");
-  const lastBrace = trimmed.lastIndexOf("}");
+  const withoutThink = raw.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+  const fenced = withoutThink.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  const candidate = fenced && fenced[1] ? fenced[1].trim() : withoutThink;
+  const firstBrace = candidate.indexOf("{");
+  const lastBrace = candidate.lastIndexOf("}");
   if (firstBrace !== -1 && lastBrace > firstBrace) {
-    return trimmed.slice(firstBrace, lastBrace + 1);
+    return candidate.slice(firstBrace, lastBrace + 1);
   }
-  return trimmed;
+  return candidate;
 }
 
 function validateTextInput(value: unknown, emptyMessage: string): string {
@@ -141,12 +176,26 @@ function sanitizeLabel(value: unknown, fallback: string): string {
   return cleaned;
 }
 
-async function runOpenRouterJson<T>(
+async function callOpenRouterModel(
+  apiKey: string,
+  model: string,
+  referer: string,
   systemInstruction: string,
   userPrompt: string,
-  fallback: T
-): Promise<T> {
-  const { apiKey, model, referer } = getOpenRouterConfig();
+  useJsonMode: boolean
+): Promise<string> {
+  const payload: Record<string, unknown> = {
+    model,
+    temperature: 0.2,
+    messages: [
+      { role: "system", content: systemInstruction },
+      { role: "user", content: userPrompt },
+    ],
+  };
+
+  if (useJsonMode) {
+    payload.response_format = { type: "json_object" };
+  }
 
   const response = await fetch(OPENROUTER_API_URL, {
     method: "POST",
@@ -157,15 +206,7 @@ async function runOpenRouterJson<T>(
       "HTTP-Referer": referer,
       "X-Title": "LINGUAX",
     },
-    body: JSON.stringify({
-      model,
-      temperature: 0.2,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: systemInstruction },
-        { role: "user", content: userPrompt },
-      ],
-    }),
+    body: JSON.stringify(payload),
   });
 
   if (!response.ok) {
@@ -173,28 +214,140 @@ async function runOpenRouterJson<T>(
     try {
       const errBody = (await response.json()) as { error?: { message?: string } };
       if (typeof errBody?.error?.message === "string" && errBody.error.message.trim()) {
-        safeDetail = redactSecrets(errBody.error.message.trim()).slice(0, 200);
+        safeDetail = redactSecrets(errBody.error.message.trim()).slice(0, 220);
       }
     } catch {
-      // Keep generic error message when upstream body is not JSON
+      // Keep generic message when upstream body is not JSON
     }
     throw new UpstreamHttpError(response.status, safeDetail);
   }
 
   const data = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
+    choices?: Array<{ message?: { content?: unknown } }>;
   };
-  const content = data?.choices?.[0]?.message?.content;
-  if (typeof content !== "string" || !content.trim()) {
-    return fallback;
+  return extractMessageText(data?.choices?.[0]?.message?.content);
+}
+
+async function runWithOpenRouter<T>(
+  apiKey: string,
+  systemInstruction: string,
+  userPrompt: string,
+  fallback: T
+): Promise<T> {
+  const configuredModel = process.env.OPENROUTER_MODEL?.trim();
+  const models = Array.from(
+    new Set(
+      configuredModel
+        ? [configuredModel, ...OPENROUTER_MODEL_CHAIN]
+        : OPENROUTER_MODEL_CHAIN
+    )
+  );
+  const referer = process.env.APP_URL?.trim() || "http://localhost:3000";
+
+  let lastError: unknown = null;
+
+  for (const model of models) {
+    for (const useJsonMode of [true, false]) {
+      try {
+        const rawText = await callOpenRouterModel(
+          apiKey,
+          model,
+          referer,
+          systemInstruction,
+          userPrompt,
+          useJsonMode
+        );
+        if (!rawText.trim()) {
+          continue;
+        }
+        const parsed = JSON.parse(extractJsonString(rawText)) as T;
+        return parsed ?? fallback;
+      } catch (err) {
+        lastError = err;
+        if (err instanceof UpstreamHttpError) {
+          // Auth or billing failure: never retry across models
+          if (err.status === 401 || err.status === 402 || err.status === 403) {
+            throw err;
+          }
+          // If model rejects response_format, retry immediately without json_object
+          if (useJsonMode && (err.status === 400 || err.status === 422)) {
+            continue;
+          }
+          // Otherwise try next fallback model in chain
+          break;
+        }
+        // JSON parse failure on json_object mode: retry without json_object or next model
+        if (useJsonMode) {
+          continue;
+        }
+        break;
+      }
+    }
   }
 
-  try {
-    const parsed = JSON.parse(extractJsonString(content)) as T;
-    return parsed ?? fallback;
-  } catch {
-    throw new UpstreamHttpError(502, "Received an invalid response format from the AI service.");
+  if (lastError) {
+    throw lastError;
   }
+  return fallback;
+}
+
+async function runWithGeminiFallback<T>(
+  geminiKey: string,
+  systemInstruction: string,
+  userPrompt: string,
+  schema: Record<string, unknown>,
+  fallback: T
+): Promise<T> {
+  const ai = new GoogleGenAI({
+    apiKey: geminiKey,
+    httpOptions: { headers: { "User-Agent": "aistudio-build" } },
+  });
+
+  const interaction = await ai.interactions.create({
+    model: GEMINI_FALLBACK_MODEL,
+    input: userPrompt,
+    system_instruction: systemInstruction,
+    generation_config: {
+      thinking_level: "low",
+    },
+    response_format: {
+      type: "text",
+      mime_type: "application/json",
+      schema,
+    },
+    store: false,
+  });
+
+  const raw = interaction.output_text?.trim();
+  if (!raw) {
+    return fallback;
+  }
+  return JSON.parse(extractJsonString(raw)) as T;
+}
+
+async function executeAiJson<T>(
+  systemInstruction: string,
+  userPrompt: string,
+  schema: Record<string, unknown>,
+  fallback: T
+): Promise<T> {
+  const openRouterKey = resolveOpenRouterKey();
+  if (openRouterKey) {
+    return runWithOpenRouter(openRouterKey, systemInstruction, userPrompt, fallback);
+  }
+
+  const geminiKey = resolveGeminiKey();
+  if (geminiKey) {
+    return runWithGeminiFallback(
+      geminiKey,
+      systemInstruction,
+      userPrompt,
+      schema,
+      fallback
+    );
+  }
+
+  throw new Error("NO_AI_KEY_CONFIGURED");
 }
 
 // Lightweight per-IP sliding-window rate limiter for /api/*
@@ -244,7 +397,6 @@ app.use("/api", (_req: Request, res: Response, next: NextFunction) => {
 app.use("/api", apiRateLimiter);
 app.use(express.json({ limit: "100kb" }));
 
-// Handle malformed JSON bodies cleanly without leaking stack traces
 app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
   if (err instanceof SyntaxError && "body" in err) {
     res.status(400).json({ error: "Invalid JSON request body." });
@@ -269,9 +421,19 @@ app.post("/api/translate", async (req: Request, res: Response) => {
         ? "Detect the source language automatically."
         : `The source language is ${sourceLang}.`;
 
-    const result = await runOpenRouterJson(
+    const result = await executeAiJson(
       `You are an expert multilingual translator. ${sourceInstruction} Translate accurately into ${targetLang}, preserving tone, idioms, formatting, and nuance. Respond ONLY with a valid JSON object matching this exact schema: {"translatedText": string, "detectedLanguage": string, "romanization": string, "notes": string}. Set "romanization" to a Latin phonetic pronunciation guide if the target language uses a non-Latin script, otherwise empty string "".`,
       `Translate the following text into ${targetLang}:\n\n${text}`,
+      {
+        type: "object",
+        properties: {
+          translatedText: { type: "string" },
+          detectedLanguage: { type: "string" },
+          romanization: { type: "string" },
+          notes: { type: "string" },
+        },
+        required: ["translatedText", "detectedLanguage", "romanization", "notes"],
+      },
       {
         translatedText: "",
         detectedLanguage: sourceLang,
@@ -305,9 +467,30 @@ app.post("/api/grammar", async (req: Request, res: Response) => {
         ? "Detect the language automatically."
         : `Use ${language} grammar, spelling, and punctuation standards.`;
 
-    const result = await runOpenRouterJson(
+    const result = await executeAiJson(
       `You are a meticulous copy editor and grammar checker. ${langContext} Fix grammar, spelling, punctuation, and awkward phrasing while preserving the author's original voice and meaning. If the text already has zero errors, return an empty issues array and identical correctedText. Respond ONLY with a valid JSON object matching this exact schema: {"correctedText": string, "summary": string, "issues": [{"original": string, "correction": string, "category": "Grammar" | "Spelling" | "Punctuation" | "Clarity", "explanation": string}]}.`,
       `Check and correct the following text:\n\n${text}`,
+      {
+        type: "object",
+        properties: {
+          correctedText: { type: "string" },
+          summary: { type: "string" },
+          issues: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                original: { type: "string" },
+                correction: { type: "string" },
+                category: { type: "string" },
+                explanation: { type: "string" },
+              },
+              required: ["original", "correction", "category", "explanation"],
+            },
+          },
+        },
+        required: ["correctedText", "summary", "issues"],
+      },
       {
         correctedText: text,
         summary: "No changes needed.",
@@ -361,9 +544,18 @@ app.post("/api/rewrite", async (req: Request, res: Response) => {
           ? "Expand slightly with clearer supporting flow while staying faithful to the meaning."
           : "Keep roughly the same length as the original.";
 
-    const result = await runOpenRouterJson(
+    const result = await executeAiJson(
       `You are an accomplished editorial writer. Rewrite the user's text in a ${chosenStyle} style. ${lengthInstruction} Preserve all factual meaning and keep the same language as the input text. Respond ONLY with a valid JSON object matching this exact schema: {"rewrittenText": string, "alternatives": [string, string], "toneSummary": string}.`,
       `Rewrite this text in a ${chosenStyle} style:\n\n${text}`,
+      {
+        type: "object",
+        properties: {
+          rewrittenText: { type: "string" },
+          alternatives: { type: "array", items: { type: "string" } },
+          toneSummary: { type: "string" },
+        },
+        required: ["rewrittenText", "alternatives", "toneSummary"],
+      },
       {
         rewrittenText: text,
         alternatives: [] as string[],
@@ -401,9 +593,29 @@ app.post("/api/transliterate", async (req: Request, res: Response) => {
         ? `You are a linguistics and orthography specialist. Transliterate (romanize) the given ${scriptName} native script text into clear Latin alphabet phonetics. Do NOT translate the meaning—strictly convert the sounds/characters into Latin script. Respond ONLY with a valid JSON object matching this exact schema: {"transliteratedText": string, "phoneticGuide": string, "wordMap": [{"source": string, "target": string, "pronunciation": string}]}.`
         : `You are a linguistics and orthography specialist. Transliterate the given phonetic Latin-script input into accurate ${scriptName} native script. Do NOT translate words from English unless they are phonetic words meant to be spelled in ${scriptName}; convert the spoken sounds accurately into ${scriptName} orthography. Respond ONLY with a valid JSON object matching this exact schema: {"transliteratedText": string, "phoneticGuide": string, "wordMap": [{"source": string, "target": string, "pronunciation": string}]}.`;
 
-    const result = await runOpenRouterJson(
+    const result = await executeAiJson(
       systemPrompt,
       `Transliterate the following text:\n\n${text}`,
+      {
+        type: "object",
+        properties: {
+          transliteratedText: { type: "string" },
+          phoneticGuide: { type: "string" },
+          wordMap: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                source: { type: "string" },
+                target: { type: "string" },
+                pronunciation: { type: "string" },
+              },
+              required: ["source", "target", "pronunciation"],
+            },
+          },
+        },
+        required: ["transliteratedText", "phoneticGuide", "wordMap"],
+      },
       {
         transliteratedText: "",
         phoneticGuide: "",

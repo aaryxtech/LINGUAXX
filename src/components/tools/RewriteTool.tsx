@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ArrowRight, Check, Copy, Loader2, Sparkles, X } from "lucide-react";
 import { REWRITE_STYLES } from "../../data/languages";
+import { postToolApi } from "../../lib/api";
 import { RewriteCardIcon } from "../PixelArt";
 
 interface RewriteResult {
@@ -32,16 +33,12 @@ export function RewriteTool() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/rewrite", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, style, length }),
+      const data = await postToolApi<RewriteResult>("/api/rewrite", {
+        text,
+        style,
+        length,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Rewrite failed.");
-      }
-      setResult(data as RewriteResult);
+      setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to rewrite text.");
     } finally {

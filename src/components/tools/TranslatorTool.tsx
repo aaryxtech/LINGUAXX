@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { WORLD_LANGUAGES } from "../../data/languages";
+import { postToolApi } from "../../lib/api";
 import { TranslatorCardIcon } from "../PixelArt";
 
 interface TranslationResult {
@@ -188,21 +189,13 @@ export function TranslatorTool() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/translate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: inputText,
-          sourceLang,
-          targetLang,
-        }),
+      const data = await postToolApi<TranslationResult>("/api/translate", {
+        text: inputText,
+        sourceLang,
+        targetLang,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Translation failed.");
-      }
 
-      setResult(data as TranslationResult);
+      setResult(data);
       const entry: HistoryEntry = {
         id: `${Date.now()}`,
         sourceText: inputText.trim(),

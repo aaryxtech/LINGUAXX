@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { ArrowLeftRight, Check, Copy, Loader2, X } from "lucide-react";
 import { NATIVE_SCRIPTS } from "../../data/languages";
+import { postToolApi } from "../../lib/api";
 import { TransliterationCardIcon } from "../PixelArt";
 
 interface WordMapItem {
@@ -38,20 +39,12 @@ export function TransliterationTool() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/transliterate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text,
-          targetScript: selectedScriptId,
-          direction,
-        }),
+      const data = await postToolApi<TransliterationResult>("/api/transliterate", {
+        text,
+        targetScript: selectedScriptId,
+        direction,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Transliteration failed.");
-      }
-      setResult(data as TransliterationResult);
+      setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to transliterate.");
     } finally {

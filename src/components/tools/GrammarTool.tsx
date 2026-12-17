@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Check, Copy, Loader2, Sparkles, X } from "lucide-react";
+import { postToolApi } from "../../lib/api";
 import { GrammarCardIcon } from "../PixelArt";
 
 interface GrammarIssue {
@@ -54,16 +55,11 @@ export function GrammarTool() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/grammar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, language }),
+      const data = await postToolApi<GrammarResult>("/api/grammar", {
+        text,
+        language,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Grammar check failed.");
-      }
-      setResult(data as GrammarResult);
+      setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to check grammar.");
     } finally {
