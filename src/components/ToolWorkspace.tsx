@@ -4,7 +4,6 @@ import type { ToolId } from "./LandingView";
 import {
   FloatingBalloonsSky,
   PixelCastleTerrain,
-  PixelCatTerrain,
   PixelFlag,
 } from "./PixelArt";
 import { TranslatorTool } from "./tools/TranslatorTool";
@@ -131,10 +130,6 @@ export function ToolWorkspace({
           </div>
         </div>
 
-        {/* Pixel Black Cat accent resting on bottom-left of banner */}
-        <div className="hidden sm:block absolute bottom-0 left-0 pointer-events-none select-none opacity-95">
-          <PixelCatTerrain className="w-40 md:w-48 h-auto" />
-        </div>
       </section>
 
       {/* Main Tool Workspace */}
