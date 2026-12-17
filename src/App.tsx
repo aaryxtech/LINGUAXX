@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Check, Globe, Home, Languages, Moon, Sparkles, Sun } from "lucide-react";
+import { Check, Globe, Home, Languages, Moon, PenLine, Sun } from "lucide-react";
 import { LandingView, type ToolId } from "./components/LandingView";
 import { ToolWorkspace } from "./components/ToolWorkspace";
 import { PixelFourPointStar, PixelLogoL } from "./components/PixelArt";
@@ -206,7 +206,7 @@ export default function App() {
                         : "text-[#171717] dark:text-[#F5F0E6] hover:bg-white dark:hover:bg-[#27221E]"
                     }`}
                   >
-                    <Sparkles className="w-4 h-4 shrink-0 text-[#F59E0B]" />
+                    <PenLine className="w-4 h-4 shrink-0 text-[#F59E0B]" />
                     <span>AI Rewrite</span>
                   </button>
 

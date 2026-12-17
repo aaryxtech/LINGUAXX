@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, Check, Globe, Languages, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Globe, Languages, PenLine } from "lucide-react";
 import {
   FloatingBalloonsSky,
   GrammarCardIcon,
@@ -97,7 +97,7 @@ export function LandingView({ onSelectTool }: LandingViewProps) {
               onClick={() => onSelectTool("rewrite")}
               className="inline-flex items-center gap-2 rounded-full bg-[#FDFBF7] dark:bg-[#1E1A17] border border-[#E7E0D4] dark:border-[#342E27] px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[40px] text-[13.5px] font-medium text-[#1D1D1D] dark:text-[#F5F0E6] shadow-[0_1px_2px_rgba(20,18,14,0.03)] hover:border-[#D4CBB9] dark:hover:border-[#4B4238] hover:bg-white dark:hover:bg-[#26211D] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A00]"
             >
-              <Sparkles className="w-4 h-4 text-[#F59E0B]" strokeWidth={2} />
+              <PenLine className="w-4 h-4 text-[#F59E0B]" strokeWidth={2} />
               <span>AI Rewrite</span>
             </button>
 

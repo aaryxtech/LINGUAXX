@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowLeft, Check, Globe, Languages, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, Globe, Languages, PenLine } from "lucide-react";
 import type { ToolId } from "./LandingView";
 import {
   FloatingBalloonsSky,
@@ -31,7 +31,7 @@ const TOOL_TABS: Array<{
   {
     id: "rewrite",
     label: "AI Rewrite",
-    icon: <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />,
+    icon: <PenLine className="w-3.5 h-3.5 text-[#F59E0B]" />,
   },
   {
     id: "transliteration",

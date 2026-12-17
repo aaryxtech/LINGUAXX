@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, Check, Copy, Loader2, Sparkles, X } from "lucide-react";
+import { ArrowRight, Check, Copy, Loader2, PenLine, X } from "lucide-react";
 import { REWRITE_STYLES } from "../../data/languages";
 import { postToolApi } from "../../lib/api";
 import { RewriteCardIcon } from "../PixelArt";
@@ -148,7 +148,7 @@ export function RewriteTool() {
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4 text-[#FBBF24] dark:text-[#141210]" />
+                <PenLine className="w-4 h-4 text-[#FBBF24] dark:text-[#141210]" />
                 <span>Rewrite Text</span>
               </>
             )}

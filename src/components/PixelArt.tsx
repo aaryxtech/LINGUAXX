@@ -528,17 +528,58 @@ export function RewriteCardIcon() {
   return (
     <div className="relative w-14 h-14 flex items-center justify-center shrink-0" aria-hidden="true">
       <svg viewBox="0 0 48 48" className="w-13 h-13">
-        <path
-          d="M15 7 L16.9 13.1 L23 15 L16.9 16.9 L15 23 L13.1 16.9 L7 15 L13.1 13.1 Z"
-          fill="#FBBF24"
+        {/* Crisp document/text lines being rewritten */}
+        <line
+          x1="8"
+          y1="14"
+          x2="22"
+          y2="14"
+          className="stroke-[#171717] dark:stroke-[#F5F0E6]"
+          strokeWidth="2.6"
+          strokeLinecap="round"
         />
+        <line
+          x1="8"
+          y1="22"
+          x2="18"
+          y2="22"
+          className="stroke-[#171717] dark:stroke-[#F5F0E6]"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+        <line
+          x1="8"
+          y1="30"
+          x2="26"
+          y2="30"
+          stroke="#F59E0B"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+        <line
+          x1="8"
+          y1="38"
+          x2="34"
+          y2="38"
+          className="stroke-[#171717] dark:stroke-[#F5F0E6]"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+        {/* Amber Editing Pen tilted over the text */}
         <path
-          d="M32 13 L34.6 21.4 L43 24 L34.6 26.6 L32 35 L29.4 26.6 L21 24 L29.4 21.4 Z"
+          d="M34.5 7.5 L40.5 13.5 L24.5 29.5 L17.5 30.5 L18.5 23.5 Z"
           fill="#F59E0B"
+          className="stroke-[#171717] dark:stroke-[#141210]"
+          strokeWidth="2"
+          strokeLinejoin="round"
         />
-        <path
-          d="M12 28 L13.2 31.8 L17 33 L13.2 34.2 L12 38 L10.8 34.2 L7 33 L10.8 31.8 Z"
-          fill="#FBBF24"
+        <line
+          x1="31"
+          y1="11"
+          x2="37"
+          y2="17"
+          className="stroke-[#171717] dark:stroke-[#141210]"
+          strokeWidth="2"
         />
       </svg>
     </div>

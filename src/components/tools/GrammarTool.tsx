@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Check, Copy, Loader2, Sparkles, X } from "lucide-react";
+import { Check, CheckCheck, Copy, Loader2, X } from "lucide-react";
 import { postToolApi } from "../../lib/api";
 import { GrammarCardIcon } from "../PixelArt";
 
@@ -227,7 +227,7 @@ export function GrammarTool() {
                         onClick={handleApplyAll}
                         className="inline-flex items-center gap-1 rounded-lg bg-[#FFF4E5] dark:bg-[#2F2316] px-2.5 py-1 text-[12px] font-semibold text-[#C2410C] dark:text-[#FBBF24] hover:bg-[#FFE8CC] dark:hover:bg-[#3A2B1B] transition-colors cursor-pointer"
                       >
-                        <Sparkles className="w-3 h-3" />
+                        <CheckCheck className="w-3.5 h-3.5" />
                         Accept all
                       </button>
                       <button
