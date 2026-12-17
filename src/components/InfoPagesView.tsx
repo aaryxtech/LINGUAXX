@@ -8,7 +8,6 @@ import {
   Languages,
   PenLine,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import type { ToolId } from "./LandingView";
 import {
@@ -205,8 +204,7 @@ export function InfoPagesView({
               </div>
 
               <div className="rounded-2xl bg-[#FDFBF7] dark:bg-[#1C1916] border border-[#EAE3D6] dark:border-[#2E2923] p-5 sm:p-7 space-y-4">
-                <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#EA580C] dark:text-[#FBBF24]">
-                  <Sparkles className="w-4 h-4" />
+                <div className="inline-flex items-center text-[13px] font-semibold text-[#EA580C] dark:text-[#FBBF24]">
                   <span>At a glance</span>
                 </div>
                 <ul className="space-y-3 text-[14px] text-[#4A463F] dark:text-[#D5CEC2]">
