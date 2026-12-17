@@ -272,26 +272,26 @@ export default function App() {
 
           {/* Right Single Orange Theme Toggle + Animated 3-Line Menu Pill Button */}
           <div className="relative flex items-center gap-2 sm:gap-2.5 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
-            {/* Single Animated Orange Theme Toggle (matches Pixel L logo palette) */}
+            {/* Minimal Circular Theme Toggle matching attached design */}
             <button
               type="button"
               aria-pressed={isDark}
               aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
               onClick={() => setIsDark((prev) => !prev)}
-              className="group relative inline-flex items-center justify-center w-10 h-10 sm:w-10 sm:h-9 rounded-full bg-gradient-to-br from-[#FACC15] via-[#FF7A00] to-[#EA580C] border border-[#F59E0B]/80 dark:border-[#FBBF24]/60 text-white shadow-[0_2px_10px_rgba(255,122,0,0.28)] hover:shadow-[0_4px_16px_rgba(255,122,0,0.45)] hover:scale-105 active:scale-95 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer shrink-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6EF] dark:focus-visible:ring-offset-[#141210]"
+              className="group relative inline-flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-full border border-[#E2D9CA] dark:border-[#38322B] bg-[#FAF6EF] dark:bg-[#1C1916] text-[#171717] dark:text-[#F5F0E6] hover:bg-white dark:hover:bg-[#26211D] hover:border-[#D4CBB9] dark:hover:border-[#4A4239] active:scale-95 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer shrink-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6EF] dark:focus-visible:ring-offset-[#141210]"
             >
               <span className="relative w-4.5 h-4.5 flex items-center justify-center" aria-hidden="true">
                 <Sun
-                  strokeWidth={2.3}
-                  className={`absolute w-4.5 h-4.5 text-white drop-shadow-xs transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  strokeWidth={2.25}
+                  className={`absolute w-4.5 h-4.5 text-[#171717] dark:text-[#F5F0E6] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     !isDark
                       ? "opacity-100 rotate-0 scale-100"
                       : "opacity-0 -rotate-90 scale-0"
                   }`}
                 />
                 <Moon
-                  strokeWidth={2.3}
-                  className={`absolute w-4 h-4 text-white drop-shadow-xs transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  strokeWidth={2.25}
+                  className={`absolute w-4 h-4 text-[#171717] dark:text-[#F5F0E6] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     isDark
                       ? "opacity-100 rotate-0 scale-100"
                       : "opacity-0 rotate-90 scale-0"
