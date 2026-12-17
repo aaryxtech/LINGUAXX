@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -75,10 +75,42 @@ export default function App() {
     loadAllHistory()
   );
   const [restoreItem, setRestoreItem] = useState<RecentHistoryItem | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const drawerRef = useRef<HTMLElement | null>(null);
 
   const activeView = navStack[navIndex] ?? "home";
   const canGoBack = navIndex > 0 || activeView !== "home";
   const canGoForward = navIndex < navStack.length - 1;
+
+  // Close the 3-line menu when clicking/tapping anywhere outside the drawer or pressing Escape
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function handleOutsidePointerDown(event: PointerEvent) {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (
+        drawerRef.current?.contains(target) ||
+        menuButtonRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setMenuOpen(false);
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", handleOutsidePointerDown, true);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsidePointerDown, true);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
 
   // Keep localStorage history synced across tabs & tools
   useEffect(() => {
@@ -227,7 +259,7 @@ export default function App() {
             >
               <PixelLogoL className="w-6 h-6 sm:w-7 sm:h-7" />
               <span className="font-display text-[17.5px] sm:text-[21px] font-bold tracking-[-0.02em] text-[#171717] dark:text-[#F5F0E6]">
-                LINGUAX
+                LINGUAXX
               </span>
             </button>
 
@@ -269,6 +301,7 @@ export default function App() {
             </button>
 
             <button
+              ref={menuButtonRef}
               type="button"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
@@ -302,16 +335,11 @@ export default function App() {
 
             {/* Animated Navigation Drawer with History & Recent Data */}
             {menuOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-30 bg-black/5 dark:bg-black/30 backdrop-blur-[1px]"
-                  onClick={() => setMenuOpen(false)}
-                  aria-hidden="true"
-                />
-                <nav
-                  aria-label="LINGUAX tools navigation"
-                  className="animate-drawer-in absolute right-3 sm:right-6 lg:right-8 top-full mt-2.5 z-40 w-76 max-w-[calc(100vw-1.5rem)] max-h-[calc(100vh-5.5rem)] overflow-y-auto rounded-2xl bg-[#FDFBF7] dark:bg-[#1E1A17] border border-[#E2D9CA] dark:border-[#342E27] shadow-[0_16px_38px_rgba(20,18,14,0.16)] dark:shadow-[0_18px_42px_rgba(0,0,0,0.55)] p-2"
-                >
+              <nav
+                ref={drawerRef}
+                aria-label="LINGUAXX tools navigation"
+                className="animate-drawer-in absolute right-3 sm:right-6 lg:right-8 top-full mt-2.5 z-40 w-76 max-w-[calc(100vw-1.5rem)] max-h-[calc(100vh-5.5rem)] overflow-y-auto rounded-2xl bg-[#FDFBF7] dark:bg-[#1E1A17] border border-[#E2D9CA] dark:border-[#342E27] shadow-[0_16px_38px_rgba(20,18,14,0.16)] dark:shadow-[0_18px_42px_rgba(0,0,0,0.55)] p-2"
+              >
                   <button
                     type="button"
                     onClick={() => navigateTo("home")}
@@ -453,11 +481,19 @@ export default function App() {
                     )}
                   </div>
                 </nav>
-              </>
             )}
           </div>
         </div>
       </header>
+
+      {/* Full-viewport backdrop outside header (not trapped by backdrop-blur containing block) */}
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-20 bg-black/5 dark:bg-black/30 backdrop-blur-[1px]"
+          onClick={() => setMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
 
       {/* Main Content */}
       <main className="flex-1">
@@ -493,14 +529,14 @@ export default function App() {
             >
               <PixelLogoL className="w-6 h-6" />
               <span className="font-display text-[16px] sm:text-[17px] font-bold tracking-[-0.02em] text-[#171717] dark:text-[#F5F0E6]">
-                LINGUAX
+                LINGUAXX
               </span>
             </button>
 
             <span className="h-4 sm:h-5 w-px bg-[#D7CFC1] dark:bg-[#38322B] shrink-0" aria-hidden="true" />
 
             <span className="text-[12.5px] sm:text-[13px] text-[#5F5B54] dark:text-[#ABA396]">
-              © 2026 LINGUAX. All rights reserved.
+              © 2026 LINGUAXX. All rights reserved.
             </span>
           </div>
 

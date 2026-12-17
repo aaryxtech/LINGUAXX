@@ -45,7 +45,7 @@ async function startServer() {
 
   const PORT = Number(process.env.PORT) || 3000;
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`LINGUAX server listening on http://0.0.0.0:${PORT}`);
+    console.log(`LINGUAXX server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

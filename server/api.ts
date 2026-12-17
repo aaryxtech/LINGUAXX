@@ -198,7 +198,7 @@ async function callOpenRouterModel(
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
       "HTTP-Referer": referer,
-      "X-Title": "LINGUAX",
+      "X-Title": "LINGUAXX",
     },
     body: JSON.stringify(payload),
   });
