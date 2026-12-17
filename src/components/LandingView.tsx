@@ -1,11 +1,11 @@
 import React from "react";
 import { ArrowRight, Check, Globe, Languages, Sparkles } from "lucide-react";
 import {
+  FloatingBalloonsSky,
   GrammarCardIcon,
   PixelCastleTerrain,
   PixelCatTerrain,
   PixelFlag,
-  PixelHotAirBalloon,
   RewriteCardIcon,
   TranslatorCardIcon,
   TransliterationCardIcon,
@@ -51,70 +51,51 @@ const TOOL_CARDS: Array<{
 
 export function LandingView({ onSelectTool }: LandingViewProps) {
   return (
-    <div className="w-full">
+    <div className="w-full animate-panel-in">
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-[#E7E0D4]">
-        {/* Sweeping Orbital Curve + Tiny Pixel Square */}
-        <svg
-          viewBox="0 0 1200 440"
-          fill="none"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 w-full h-full"
-          aria-hidden="true"
-        >
-          <path
-            d="M -60 390 Q 680 350 1240 10"
-            stroke="#E7DFD2"
-            strokeWidth="1.5"
-          />
-          <rect x="896" y="180" width="8" height="8" fill="#171717" />
-        </svg>
+      <section className="relative overflow-hidden border-b border-[#E7E0D4] dark:border-[#2E2923]">
+        <FloatingBalloonsSky variant="hero" />
 
         <div className="relative max-w-[1140px] mx-auto px-4 sm:px-8 lg:px-10 pt-8 sm:pt-14 pb-24 sm:pb-28">
-          {/* Pixel Hot Air Balloon top-right */}
-          <div className="absolute right-4 sm:right-10 md:right-14 top-3 sm:top-6 pointer-events-none select-none">
-            <PixelHotAirBalloon className="w-12 h-15 sm:w-18 sm:h-22 md:w-20 md:h-24" />
-          </div>
-
           {/* Pixel Flag */}
           <div className="mb-3">
             <PixelFlag className="w-6 h-6 sm:w-7 sm:h-7" />
           </div>
 
-          {/* Hero Headline - reserved right padding so narrow phones never collide with balloon */}
-          <h1 className="font-display text-[clamp(2.25rem,7.5vw,3.85rem)] leading-[1.03] font-bold tracking-[-0.03em] text-[#151515] max-w-xl pr-14 sm:pr-24 text-balance">
+          {/* Hero Headline */}
+          <h1 className="font-display text-[clamp(2.25rem,7.5vw,3.85rem)] leading-[1.03] font-bold tracking-[-0.03em] text-[#151515] dark:text-[#F5F0E6] max-w-xl pr-16 sm:pr-28 text-balance">
             Words without barriers.
           </h1>
 
           {/* Hero Subtitle */}
-          <p className="mt-4 sm:mt-5 text-[15.5px] sm:text-[18px] md:text-[19px] leading-[1.5] text-[#5E5A53] max-w-md pr-6 sm:pr-0">
+          <p className="mt-4 sm:mt-5 text-[15.5px] sm:text-[18px] md:text-[19px] leading-[1.5] text-[#5E5A53] dark:text-[#ABA396] max-w-md pr-6 sm:pr-0">
             A smarter way to translate, correct, rewrite and transliterate.
           </p>
 
-          {/* Hero Quick-Launch Tool Buttons (44px+ touch targets on mobile) */}
+          {/* Hero Quick-Launch Tool Buttons */}
           <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => onSelectTool("translator")}
-              className="inline-flex items-center gap-2 rounded-full bg-[#FDFBF7] border border-[#E7E0D4] px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[40px] text-[13.5px] font-medium text-[#1D1D1D] shadow-[0_1px_2px_rgba(20,18,14,0.03)] hover:border-[#D4CBB9] hover:bg-white transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A00]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FDFBF7] dark:bg-[#1E1A17] border border-[#E7E0D4] dark:border-[#342E27] px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[40px] text-[13.5px] font-medium text-[#1D1D1D] dark:text-[#F5F0E6] shadow-[0_1px_2px_rgba(20,18,14,0.03)] hover:border-[#D4CBB9] dark:hover:border-[#4B4238] hover:bg-white dark:hover:bg-[#26211D] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A00]"
             >
-              <Globe className="w-4 h-4 text-[#171717]" strokeWidth={1.8} />
+              <Globe className="w-4 h-4 text-[#171717] dark:text-[#F5F0E6]" strokeWidth={1.8} />
               <span>Translator</span>
             </button>
 
             <button
               type="button"
               onClick={() => onSelectTool("grammar")}
-              className="inline-flex items-center gap-2 rounded-full bg-[#FDFBF7] border border-[#E7E0D4] px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[40px] text-[13.5px] font-medium text-[#1D1D1D] shadow-[0_1px_2px_rgba(20,18,14,0.03)] hover:border-[#D4CBB9] hover:bg-white transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A00]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FDFBF7] dark:bg-[#1E1A17] border border-[#E7E0D4] dark:border-[#342E27] px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[40px] text-[13.5px] font-medium text-[#1D1D1D] dark:text-[#F5F0E6] shadow-[0_1px_2px_rgba(20,18,14,0.03)] hover:border-[#D4CBB9] dark:hover:border-[#4B4238] hover:bg-white dark:hover:bg-[#26211D] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A00]"
             >
-              <Check className="w-4 h-4 text-[#7C8C38]" strokeWidth={2.5} />
+              <Check className="w-4 h-4 text-[#7C8C38] dark:text-[#A3B84C]" strokeWidth={2.5} />
               <span>Grammar</span>
             </button>
 
             <button
               type="button"
               onClick={() => onSelectTool("rewrite")}
-              className="inline-flex items-center gap-2 rounded-full bg-[#FDFBF7] border border-[#E7E0D4] px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[40px] text-[13.5px] font-medium text-[#1D1D1D] shadow-[0_1px_2px_rgba(20,18,14,0.03)] hover:border-[#D4CBB9] hover:bg-white transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A00]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FDFBF7] dark:bg-[#1E1A17] border border-[#E7E0D4] dark:border-[#342E27] px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[40px] text-[13.5px] font-medium text-[#1D1D1D] dark:text-[#F5F0E6] shadow-[0_1px_2px_rgba(20,18,14,0.03)] hover:border-[#D4CBB9] dark:hover:border-[#4B4238] hover:bg-white dark:hover:bg-[#26211D] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A00]"
             >
               <Sparkles className="w-4 h-4 text-[#F59E0B]" strokeWidth={2} />
               <span>AI Rewrite</span>
@@ -123,9 +104,9 @@ export function LandingView({ onSelectTool }: LandingViewProps) {
             <button
               type="button"
               onClick={() => onSelectTool("transliteration")}
-              className="inline-flex items-center gap-2 rounded-full bg-[#FDFBF7] border border-[#E7E0D4] px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[40px] text-[13.5px] font-medium text-[#1D1D1D] shadow-[0_1px_2px_rgba(20,18,14,0.03)] hover:border-[#D4CBB9] hover:bg-white transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A00]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FDFBF7] dark:bg-[#1E1A17] border border-[#E7E0D4] dark:border-[#342E27] px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[40px] text-[13.5px] font-medium text-[#1D1D1D] dark:text-[#F5F0E6] shadow-[0_1px_2px_rgba(20,18,14,0.03)] hover:border-[#D4CBB9] dark:hover:border-[#4B4238] hover:bg-white dark:hover:bg-[#26211D] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A00]"
             >
-              <Languages className="w-4 h-4 text-[#171717]" strokeWidth={1.8} />
+              <Languages className="w-4 h-4 text-[#171717] dark:text-[#F5F0E6]" strokeWidth={1.8} />
               <span>Transliteration</span>
             </button>
           </div>
@@ -145,11 +126,11 @@ export function LandingView({ onSelectTool }: LandingViewProps) {
               className="inline-block w-2.5 h-2.5 bg-[#F97316] shrink-0"
               aria-hidden="true"
             />
-            <h2 className="font-display text-[clamp(1.375rem,3.5vw,1.75rem)] font-bold tracking-[-0.02em] text-[#171717]">
+            <h2 className="font-display text-[clamp(1.375rem,3.5vw,1.75rem)] font-bold tracking-[-0.02em] text-[#171717] dark:text-[#F5F0E6]">
               Choose your tool
             </h2>
           </div>
-          <p className="text-[13.5px] sm:text-[14px] text-[#6A655D]">
+          <p className="text-[13.5px] sm:text-[14px] text-[#6A655D] dark:text-[#ABA396]">
             Powerful tools. One place.
           </p>
         </div>
@@ -161,18 +142,20 @@ export function LandingView({ onSelectTool }: LandingViewProps) {
               key={card.id}
               type="button"
               onClick={() => onSelectTool(card.id)}
-              className="group text-left flex items-center gap-4 sm:gap-6 rounded-2xl bg-[#FDFBF7] border border-[#EAE3D6] px-4 py-5 sm:px-7 sm:py-7 shadow-[0_2px_10px_rgba(20,18,14,0.03)] hover:bg-white hover:border-[#D9CEBC] hover:shadow-[0_6px_20px_rgba(20,18,14,0.06)] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A00] min-w-0"
+              className="group text-left flex items-center gap-4 sm:gap-6 rounded-2xl bg-[#FDFBF7] dark:bg-[#1C1916] border border-[#EAE3D6] dark:border-[#2E2923] px-4 py-5 sm:px-7 sm:py-7 shadow-[0_2px_10px_rgba(20,18,14,0.03)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.28)] hover:bg-white dark:hover:bg-[#231F1B] hover:border-[#D9CEBC] dark:hover:border-[#443C33] hover:shadow-[0_6px_20px_rgba(20,18,14,0.06)] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A00] min-w-0"
             >
-              <div className="shrink-0">{card.icon}</div>
+              <div className="shrink-0 transition-transform duration-150 group-hover:scale-105">
+                {card.icon}
+              </div>
 
               <div className="min-w-0 flex-1">
-                <h3 className="font-display text-[17px] sm:text-[18.5px] font-bold tracking-[-0.015em] text-[#171717]">
+                <h3 className="font-display text-[17px] sm:text-[18.5px] font-bold tracking-[-0.015em] text-[#171717] dark:text-[#F5F0E6]">
                   {card.title}
                 </h3>
-                <p className="mt-1 text-[13.5px] sm:text-[14px] leading-[1.45] text-[#5F5B54]">
+                <p className="mt-1 text-[13.5px] sm:text-[14px] leading-[1.45] text-[#5F5B54] dark:text-[#ABA396]">
                   {card.description}
                 </p>
-                <span className="mt-3 sm:mt-3.5 inline-flex items-center gap-1.5 text-[13.5px] sm:text-[14px] font-semibold text-[#171717] group-hover:text-[#EA580C] transition-colors">
+                <span className="mt-3 sm:mt-3.5 inline-flex items-center gap-1.5 text-[13.5px] sm:text-[14px] font-semibold text-[#171717] dark:text-[#F5F0E6] group-hover:text-[#EA580C] dark:group-hover:text-[#FBBF24] transition-colors">
                   <span>Open tool</span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                 </span>
@@ -183,7 +166,7 @@ export function LandingView({ onSelectTool }: LandingViewProps) {
       </section>
 
       {/* Lower Decorative Pixel Landscape */}
-      <section className="pt-6 sm:pt-12 border-b border-[#E7E0D4]">
+      <section className="pt-6 sm:pt-12 border-b border-[#E7E0D4] dark:border-[#2E2923]">
         <PixelCastleTerrain />
       </section>
     </div>

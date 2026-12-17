@@ -1,5 +1,67 @@
 import React from "react";
 
+export type BalloonPalette =
+  | "classic"
+  | "sunset"
+  | "sky"
+  | "coral"
+  | "amber"
+  | "dusk";
+
+const BALLOON_PALETTES: Record<
+  BalloonPalette,
+  { c1: string; c2: string; c3: string; c4: string; c5: string; basket: string }
+> = {
+  classic: {
+    c1: "#FDE047",
+    c2: "#F59E0B",
+    c3: "#F97316",
+    c4: "#EF4444",
+    c5: "#991B1B",
+    basket: "#B45309",
+  },
+  sunset: {
+    c1: "#FEF08A",
+    c2: "#FBBF24",
+    c3: "#FB923C",
+    c4: "#EA580C",
+    c5: "#9A3412",
+    basket: "#92400E",
+  },
+  sky: {
+    c1: "#BAE6FD",
+    c2: "#38BDF8",
+    c3: "#2563EB",
+    c4: "#F59E0B",
+    c5: "#1D4ED8",
+    basket: "#B45309",
+  },
+  coral: {
+    c1: "#FED7AA",
+    c2: "#FB7185",
+    c3: "#E11D48",
+    c4: "#F97316",
+    c5: "#9F1239",
+    basket: "#92400E",
+  },
+  amber: {
+    c1: "#FEF9C3",
+    c2: "#FACC15",
+    c3: "#F59E0B",
+    c4: "#D97706",
+    c5: "#92400E",
+    basket: "#78350F",
+  },
+  dusk: {
+    c1: "#FDE68A",
+    c2: "#F97316",
+    c3: "#DC2626",
+    c4: "#38BDF8",
+    c5: "#1E40AF",
+    basket: "#92400E",
+  },
+};
+
 export function PixelLogoL({ className = "w-7 h-7" }: { className?: string }) {
   return (
     <svg
@@ -29,12 +91,12 @@ export function PixelFlag({ className = "w-7 h-7" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 14 14"
-      className={`pixel-art ${className}`}
+      className={`pixel-art text-[#171717] dark:text-[#F5F0E6] ${className}`}
       aria-hidden="true"
     >
       {/* Flagpole */}
-      <rect x="2" y="1" width="1" height="12" fill="#171717" />
-      <rect x="1" y="12" width="3" height="1" fill="#171717" />
+      <rect x="2" y="1" width="1" height="12" fill="currentColor" />
+      <rect x="1" y="12" width="3" height="1" fill="currentColor" />
       {/* Pennant */}
       <rect x="3" y="2" width="3" height="1" fill="#EA580C" />
       <rect x="3" y="3" width="6" height="1" fill="#F97316" />
@@ -47,9 +109,12 @@ export function PixelFlag({ className = "w-7 h-7" }: { className?: string }) {
 
 export function PixelHotAirBalloon({
   className = "w-20 h-24",
+  palette = "classic",
 }: {
   className?: string;
+  palette?: BalloonPalette;
 }) {
+  const p = BALLOON_PALETTES[palette];
   return (
     <svg
       viewBox="0 0 16 20"
@@ -57,50 +122,228 @@ export function PixelHotAirBalloon({
       aria-hidden="true"
     >
       {/* Top crown */}
-      <rect x="6" y="0" width="4" height="1" fill="#F59E0B" />
-      <rect x="4" y="1" width="2" height="1" fill="#FACC15" />
-      <rect x="6" y="1" width="4" height="1" fill="#F97316" />
-      <rect x="10" y="1" width="2" height="1" fill="#DC2626" />
+      <rect x="6" y="0" width="4" height="1" fill={p.c2} />
+      <rect x="4" y="1" width="2" height="1" fill={p.c1} />
+      <rect x="6" y="1" width="4" height="1" fill={p.c3} />
+      <rect x="10" y="1" width="2" height="1" fill={p.c4} />
 
       {/* Upper dome */}
-      <rect x="3" y="2" width="2" height="2" fill="#FDE047" />
-      <rect x="5" y="2" width="2" height="2" fill="#F59E0B" />
-      <rect x="7" y="2" width="2" height="2" fill="#F97316" />
-      <rect x="9" y="2" width="2" height="2" fill="#EF4444" />
-      <rect x="11" y="2" width="2" height="2" fill="#B91C1C" />
+      <rect x="3" y="2" width="2" height="2" fill={p.c1} />
+      <rect x="5" y="2" width="2" height="2" fill={p.c2} />
+      <rect x="7" y="2" width="2" height="2" fill={p.c3} />
+      <rect x="9" y="2" width="2" height="2" fill={p.c4} />
+      <rect x="11" y="2" width="2" height="2" fill={p.c5} />
 
       {/* Wide body */}
-      <rect x="2" y="4" width="2" height="4" fill="#FACC15" />
-      <rect x="4" y="4" width="2" height="4" fill="#F59E0B" />
-      <rect x="6" y="4" width="3" height="4" fill="#EA580C" />
-      <rect x="9" y="4" width="3" height="4" fill="#DC2626" />
-      <rect x="12" y="4" width="2" height="4" fill="#991B1B" />
+      <rect x="2" y="4" width="2" height="4" fill={p.c1} />
+      <rect x="4" y="4" width="2" height="4" fill={p.c2} />
+      <rect x="6" y="4" width="3" height="4" fill={p.c3} />
+      <rect x="9" y="4" width="3" height="4" fill={p.c4} />
+      <rect x="12" y="4" width="2" height="4" fill={p.c5} />
 
       {/* Taper */}
-      <rect x="3" y="8" width="2" height="2" fill="#F59E0B" />
-      <rect x="5" y="8" width="2" height="2" fill="#EA580C" />
-      <rect x="7" y="8" width="2" height="2" fill="#DC2626" />
-      <rect x="9" y="8" width="2" height="2" fill="#B91C1C" />
-      <rect x="11" y="8" width="2" height="2" fill="#7F1D1D" />
+      <rect x="3" y="8" width="2" height="2" fill={p.c2} />
+      <rect x="5" y="8" width="2" height="2" fill={p.c3} />
+      <rect x="7" y="8" width="2" height="2" fill={p.c4} />
+      <rect x="9" y="8" width="2" height="2" fill={p.c5} />
+      <rect x="11" y="8" width="2" height="2" fill={p.c5} />
 
       {/* Lower cone */}
-      <rect x="4" y="10" width="2" height="2" fill="#EA580C" />
-      <rect x="6" y="10" width="4" height="2" fill="#DC2626" />
-      <rect x="10" y="10" width="2" height="2" fill="#991B1B" />
+      <rect x="4" y="10" width="2" height="2" fill={p.c3} />
+      <rect x="6" y="10" width="4" height="2" fill={p.c4} />
+      <rect x="10" y="10" width="2" height="2" fill={p.c5} />
 
       {/* Skirt / Burner rim */}
-      <rect x="6" y="12" width="4" height="1" fill="#1C1917" />
+      <rect x="6" y="12" width="4" height="1" className="fill-[#1C1917] dark:fill-[#F5F0E6]" />
       <rect x="7" y="13" width="2" height="1" fill="#FACC15" />
 
       {/* Ropes */}
-      <rect x="6" y="13" width="1" height="2" fill="#292524" />
-      <rect x="9" y="13" width="1" height="2" fill="#292524" />
+      <rect x="6" y="13" width="1" height="2" className="fill-[#292524] dark:fill-[#D6CEC2]" />
+      <rect x="9" y="13" width="1" height="2" className="fill-[#292524] dark:fill-[#D6CEC2]" />
 
       {/* Basket */}
-      <rect x="6" y="15" width="4" height="3" fill="#B45309" />
+      <rect x="6" y="15" width="4" height="3" fill={p.basket} />
       <rect x="7" y="15" width="2" height="2" fill="#F59E0B" />
-      <rect x="6" y="18" width="4" height="1" fill="#1C1917" />
+      <rect x="6" y="18" width="4" height="1" className="fill-[#1C1917] dark:fill-[#78350F]" />
     </svg>
+  );
+}
+
+/**
+ * Decorative 6-balloon floating pixel sky + orbital arc, shared across Home and all 4 tool pages.
+ */
+export function FloatingBalloonsSky({
+  variant = "hero",
+}: {
+  variant?: "hero" | "banner";
+}) {
+  if (variant === "hero") {
+    return (
+      <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
+        {/* Sweeping Orbital Curve + Pixel Marker */}
+        <svg
+          viewBox="0 0 1200 440"
+          fill="none"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full"
+        >
+          <path
+            d="M -60 390 Q 680 350 1240 10"
+            className="stroke-[#E7DFD2] dark:stroke-[#2D2721]"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="896"
+            y="180"
+            width="8"
+            height="8"
+            className="fill-[#171717] dark:fill-[#F5F0E6]"
+          />
+          {/* Subtle night pixel stars visible in dark mode */}
+          <rect x="180" y="64" width="3" height="3" className="fill-transparent dark:fill-[#FACC15]/45" />
+          <rect x="490" y="42" width="4" height="4" className="fill-transparent dark:fill-[#F5F0E6]/30" />
+          <rect x="740" y="92" width="3" height="3" className="fill-transparent dark:fill-[#FBBF24]/40" />
+          <rect x="1060" y="250" width="3" height="3" className="fill-transparent dark:fill-[#F5F0E6]/25" />
+        </svg>
+
+        {/* 1. Primary Hero Balloon (top-right, prominent) */}
+        <div
+          className="absolute right-4 sm:right-10 md:right-14 top-3 sm:top-6 animate-balloon-a"
+          style={{ animationDelay: "0s" }}
+        >
+          <PixelHotAirBalloon
+            palette="classic"
+            className="w-12 h-15 sm:w-18 sm:h-22 md:w-20 md:h-24"
+          />
+        </div>
+
+        {/* 2. Sky-blue Balloon (upper mid-right) */}
+        <div
+          className="absolute right-[24%] sm:right-[22%] top-6 sm:top-10 animate-balloon-b opacity-90"
+          style={{ animationDelay: "-1.8s" }}
+        >
+          <PixelHotAirBalloon
+            palette="sky"
+            className="w-8 h-10 sm:w-11 sm:h-14"
+          />
+        </div>
+
+        {/* 3. Sunset Balloon (mid-right lower arc) */}
+        <div
+          className="hidden sm:block absolute right-[12%] bottom-16 md:bottom-20 animate-balloon-c opacity-90"
+          style={{ animationDelay: "-3.1s" }}
+        >
+          <PixelHotAirBalloon
+            palette="sunset"
+            className="w-10 h-12 md:w-12 md:h-15"
+          />
+        </div>
+
+        {/* 4. Coral Balloon (center-right distant) */}
+        <div
+          className="hidden md:block absolute right-[34%] top-20 animate-balloon-a opacity-80"
+          style={{ animationDelay: "-4.2s" }}
+        >
+          <PixelHotAirBalloon palette="coral" className="w-8 h-10" />
+        </div>
+
+        {/* 5. Amber Miniature Balloon (upper-left sky) */}
+        <div
+          className="absolute left-[46%] sm:left-[38%] top-3 sm:top-5 animate-balloon-b opacity-75"
+          style={{ animationDelay: "-2.5s" }}
+        >
+          <PixelHotAirBalloon
+            palette="amber"
+            className="w-6 h-8 sm:w-8 sm:h-10"
+          />
+        </div>
+
+        {/* 6. Dusk Balloon (far right horizon) */}
+        <div
+          className="hidden lg:block absolute right-4 bottom-8 animate-balloon-c opacity-85"
+          style={{ animationDelay: "-1.2s" }}
+        >
+          <PixelHotAirBalloon palette="dusk" className="w-9 h-11" />
+        </div>
+      </div>
+    );
+  }
+
+  /* Compact Sky Banner backdrop for all 4 tool pages with 6 floating balloons */
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
+      <svg
+        viewBox="0 0 1200 220"
+        fill="none"
+        preserveAspectRatio="none"
+        className="absolute inset-0 w-full h-full"
+      >
+        <path
+          d="M -40 195 Q 640 170 1240 15"
+          className="stroke-[#E7DFD2] dark:stroke-[#2D2721]"
+          strokeWidth="1.5"
+        />
+        <rect
+          x="930"
+          y="80"
+          width="6"
+          height="6"
+          className="fill-[#171717] dark:fill-[#F5F0E6]"
+        />
+        <rect x="240" y="28" width="3" height="3" className="fill-transparent dark:fill-[#FACC15]/45" />
+        <rect x="640" y="22" width="3" height="3" className="fill-transparent dark:fill-[#F5F0E6]/35" />
+        <rect x="810" y="54" width="3" height="3" className="fill-transparent dark:fill-[#FBBF24]/40" />
+      </svg>
+
+      {/* 6 Floating Pixel Balloons across the tool header sky */}
+      <div
+        className="absolute right-4 sm:right-10 top-3 animate-balloon-a"
+        style={{ animationDelay: "0s" }}
+      >
+        <PixelHotAirBalloon
+          palette="classic"
+          className="w-10 h-13 sm:w-14 sm:h-17"
+        />
+      </div>
+
+      <div
+        className="absolute right-20 sm:right-[16%] top-6 sm:top-5 animate-balloon-b opacity-90"
+        style={{ animationDelay: "-1.5s" }}
+      >
+        <PixelHotAirBalloon
+          palette="sky"
+          className="w-7 h-9 sm:w-10 sm:h-12"
+        />
+      </div>
+
+      <div
+        className="hidden sm:block absolute right-[28%] top-2 animate-balloon-c opacity-85"
+        style={{ animationDelay: "-3.4s" }}
+      >
+        <PixelHotAirBalloon palette="sunset" className="w-8 h-10" />
+      </div>
+
+      <div
+        className="hidden md:block absolute right-[39%] bottom-3 animate-balloon-a opacity-80"
+        style={{ animationDelay: "-2.1s" }}
+      >
+        <PixelHotAirBalloon palette="coral" className="w-7 h-9" />
+      </div>
+
+      <div
+        className="hidden lg:block absolute right-[50%] top-4 animate-balloon-b opacity-75"
+        style={{ animationDelay: "-4.5s" }}
+      >
+        <PixelHotAirBalloon palette="amber" className="w-6 h-8" />
+      </div>
+
+      <div
+        className="hidden sm:block absolute right-3 bottom-2 animate-balloon-c opacity-85"
+        style={{ animationDelay: "-0.9s" }}
+      >
+        <PixelHotAirBalloon palette="dusk" className="w-7 h-9" />
+      </div>
+    </div>
   );
 }
 
@@ -115,30 +358,29 @@ export function PixelCatTerrain({
       className={`pixel-art ${className}`}
       aria-hidden="true"
     >
+      {/* Subtle dark-mode halo/outline behind black cat so it pops cleanly on dark obsidian */}
+      <rect x="9" y="2" width="3" height="3" className="fill-transparent dark:fill-[#3B332A]" />
+      <rect x="13" y="2" width="3" height="3" className="fill-transparent dark:fill-[#3B332A]" />
+      <rect x="9" y="4" width="8" height="11" className="fill-transparent dark:fill-[#3B332A]" />
+      <rect x="6" y="6" width="3" height="7" className="fill-transparent dark:fill-[#3B332A]" />
+
       {/* Black Cat */}
-      {/* Ears */}
       <rect x="10" y="3" width="1" height="2" fill="#171717" />
       <rect x="14" y="3" width="1" height="2" fill="#171717" />
-      {/* Head */}
       <rect x="10" y="5" width="6" height="4" fill="#171717" />
       <rect x="16" y="6" width="1" height="2" fill="#171717" />
-      {/* Eyes */}
       <rect x="12" y="6" width="1" height="1" fill="#FACC15" />
       <rect x="14" y="6" width="1" height="1" fill="#FACC15" />
-      {/* Body */}
       <rect x="10" y="9" width="7" height="5" fill="#171717" />
       <rect x="9" y="10" width="1" height="4" fill="#171717" />
-      {/* Paws */}
       <rect x="10" y="14" width="2" height="1" fill="#171717" />
       <rect x="14" y="14" width="3" height="1" fill="#171717" />
-      {/* Raised Tail */}
       <rect x="8" y="12" width="1" height="2" fill="#171717" />
       <rect x="7" y="9" width="1" height="3" fill="#171717" />
       <rect x="6" y="7" width="1" height="3" fill="#171717" />
       <rect x="7" y="6" width="1" height="1" fill="#171717" />
 
       {/* Warm Pixel Terrain Blocks */}
-      {/* Left yellow platform under cat */}
       <rect x="0" y="15" width="18" height="3" fill="#FBBF24" />
       <rect x="0" y="18" width="24" height="6" fill="#F59E0B" />
       <rect x="18" y="16" width="10" height="2" fill="#F59E0B" />
@@ -156,7 +398,10 @@ export function PixelCastleTerrain({
   className?: string;
 }) {
   return (
-    <div className={`flex items-end justify-between gap-4 w-full max-w-[1280px] mx-auto ${className}`} aria-hidden="true">
+    <div
+      className={`flex items-end justify-between gap-4 w-full max-w-[1280px] mx-auto ${className}`}
+      aria-hidden="true"
+    >
       {/* Left stepped orange/yellow pixel terrain */}
       <svg viewBox="0 0 60 22" className="pixel-art w-28 sm:w-48 md:w-56 h-auto shrink-0">
         <rect x="0" y="10" width="16" height="4" fill="#FBBF24" />
@@ -176,7 +421,6 @@ export function PixelCastleTerrain({
         <rect x="10" y="20" width="12" height="2" fill="#F97316" />
         <rect x="14" y="24" width="8" height="10" fill="#F59E0B" />
         <rect x="15" y="21" width="6" height="3" fill="#FBBF24" />
-        {/* Cottage windows & door */}
         <rect x="7" y="26" width="3" height="4" fill="#7F1D1D" />
         <rect x="16" y="25" width="3" height="3" fill="#FEF08A" />
         <rect x="22" y="26" width="8" height="8" fill="#F97316" />
@@ -184,34 +428,27 @@ export function PixelCastleTerrain({
         <rect x="27" y="28" width="2" height="2" fill="#7C2D12" />
 
         {/* Tall Blue Castle Tower */}
-        {/* Flagpole & Flag */}
-        <rect x="46" y="1" width="1" height="8" fill="#171717" />
+        <rect x="46" y="1" width="1" height="8" className="fill-[#171717] dark:fill-[#F5F0E6]" />
         <rect x="47" y="2" width="4" height="1" fill="#DC2626" />
         <rect x="47" y="3" width="6" height="1" fill="#EA580C" />
         <rect x="47" y="4" width="4" height="1" fill="#F97316" />
 
-        {/* Battlements */}
         <rect x="38" y="9" width="3" height="3" fill="#2563EB" />
         <rect x="44" y="9" width="4" height="3" fill="#3B82F6" />
         <rect x="51" y="9" width="3" height="3" fill="#1D4ED8" />
 
-        {/* Tower Upper */}
         <rect x="38" y="12" width="16" height="9" fill="#38BDF8" />
         <rect x="50" y="12" width="4" height="9" fill="#2563EB" />
         <rect x="38" y="12" width="3" height="9" fill="#60A5FA" />
-        {/* Upper Window */}
         <rect x="44" y="14" width="4" height="5" fill="#1E3A8A" />
         <rect x="45" y="15" width="2" height="3" fill="#BAE6FD" />
 
-        {/* Castle Lower Keep */}
         <rect x="32" y="21" width="28" height="13" fill="#60A5FA" />
         <rect x="32" y="21" width="28" height="2" fill="#93C5FD" />
         <rect x="54" y="21" width="6" height="13" fill="#2563EB" />
-        {/* Battlement teeth on lower keep */}
         <rect x="32" y="19" width="3" height="2" fill="#3B82F6" />
         <rect x="57" y="19" width="3" height="2" fill="#1D4ED8" />
 
-        {/* Castle Arch Gate & Windows */}
         <rect x="36" y="26" width="5" height="8" fill="#E0F2FE" />
         <rect x="37" y="27" width="3" height="7" fill="#1E3A8A" />
         <rect x="45" y="26" width="4" height="4" fill="#1E3A8A" />
@@ -229,7 +466,7 @@ export function PixelFourPointStar({
   return (
     <svg
       viewBox="0 0 16 16"
-      className={`pixel-art ${className}`}
+      className={`pixel-art animate-star-twinkle ${className}`}
       aria-hidden="true"
     >
       <path
@@ -247,7 +484,7 @@ export function PixelFourPointStar({
 export function TranslatorCardIcon() {
   return (
     <div className="relative w-14 h-14 flex items-center justify-center shrink-0" aria-hidden="true">
-      <span className="font-display font-bold text-[34px] leading-none text-[#171717] -translate-x-2 -translate-y-1.5 select-none">
+      <span className="font-display font-bold text-[34px] leading-none text-[#171717] dark:text-[#F5F0E6] -translate-x-2 -translate-y-1.5 select-none">
         文
       </span>
       <span className="font-display font-extrabold text-[34px] leading-none text-[#F59E0B] translate-x-2 translate-y-2 select-none">
@@ -267,13 +504,12 @@ export function GrammarCardIcon() {
           width="24"
           height="32"
           rx="3"
-          fill="#FFFFFF"
-          stroke="#171717"
+          className="fill-white dark:fill-[#221E1A] stroke-[#171717] dark:stroke-[#F5F0E6]"
           strokeWidth="2.4"
         />
-        <line x1="13" y1="13" x2="25" y2="13" stroke="#171717" strokeWidth="2.4" strokeLinecap="round" />
-        <line x1="13" y1="20" x2="25" y2="20" stroke="#171717" strokeWidth="2.4" strokeLinecap="round" />
-        <line x1="13" y1="27" x2="20" y2="27" stroke="#171717" strokeWidth="2.4" strokeLinecap="round" />
+        <line x1="13" y1="13" x2="25" y2="13" className="stroke-[#171717] dark:stroke-[#F5F0E6]" strokeWidth="2.4" strokeLinecap="round" />
+        <line x1="13" y1="20" x2="25" y2="20" className="stroke-[#171717] dark:stroke-[#F5F0E6]" strokeWidth="2.4" strokeLinecap="round" />
+        <line x1="13" y1="27" x2="20" y2="27" className="stroke-[#171717] dark:stroke-[#F5F0E6]" strokeWidth="2.4" strokeLinecap="round" />
         <circle cx="33" cy="31" r="10" fill="#F59E0B" />
         <path
           d="M28.5 31.2 L31.5 34.2 L37.8 27.8"
@@ -292,17 +528,14 @@ export function RewriteCardIcon() {
   return (
     <div className="relative w-14 h-14 flex items-center justify-center shrink-0" aria-hidden="true">
       <svg viewBox="0 0 48 48" className="w-13 h-13">
-        {/* Top-left medium sparkle */}
         <path
           d="M15 7 L16.9 13.1 L23 15 L16.9 16.9 L15 23 L13.1 16.9 L7 15 L13.1 13.1 Z"
           fill="#FBBF24"
         />
-        {/* Large right sparkle */}
         <path
           d="M32 13 L34.6 21.4 L43 24 L34.6 26.6 L32 35 L29.4 26.6 L21 24 L29.4 21.4 Z"
           fill="#F59E0B"
         />
-        {/* Small lower-left sparkle */}
         <path
           d="M12 28 L13.2 31.8 L17 33 L13.2 34.2 L12 38 L10.8 34.2 L7 33 L10.8 31.8 Z"
           fill="#FBBF24"
@@ -315,7 +548,7 @@ export function RewriteCardIcon() {
 export function TransliterationCardIcon() {
   return (
     <div className="relative w-14 h-14 flex flex-col items-center justify-center shrink-0" aria-hidden="true">
-      <span className="font-display font-bold text-[34px] leading-none tracking-tight text-[#171717] select-none">
+      <span className="font-display font-bold text-[34px] leading-none tracking-tight text-[#171717] dark:text-[#F5F0E6] select-none">
         Aa
       </span>
       <div className="mt-1.5 flex w-10 h-1.5 overflow-hidden rounded-[1px]">

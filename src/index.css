@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
@@ -13,12 +14,23 @@
     --accent-coral: #E54826;
   }
 
+  .dark {
+    --bg-canvas: #141210;
+    --bg-surface: #1C1916;
+    --bg-card: #221E1A;
+    --border-hairline: #2E2923;
+    --ink-primary: #F5F0E6;
+    --ink-muted: #ABA396;
+  }
+
   html,
   body {
     font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
     overflow-x: clip;
+    transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 200ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   h1, h2, h3, h4, .font-display {
@@ -34,4 +46,108 @@
 /* Crisp pixel-art SVG rendering */
 .pixel-art {
   shape-rendering: crispEdges;
+}
+
+/* GPU-composited floating & entrance animations */
+@keyframes balloonFloatA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-1deg);
+  }
+  50% {
+    transform: translate3d(4px, -12px, 0) rotate(1.5deg);
+  }
+}
+
+@keyframes balloonFloatB {
+  0%, 100% {
+    transform: translate3d(0, -4px, 0) rotate(1deg);
+  }
+  50% {
+    transform: translate3d(-5px, 9px, 0) rotate(-1.5deg);
+  }
+}
+
+@keyframes balloonFloatC {
+  0%, 100% {
+    transform: translate3d(0, 2px, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(5px, -8px, 0) rotate(2deg);
+  }
+  66% {
+    transform: translate3d(-3px, -4px, 0) rotate(-1deg);
+  }
+}
+
+@keyframes starPulse {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.1) rotate(8deg);
+    opacity: 1;
+  }
+}
+
+@keyframes drawerReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes panelSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-balloon-a {
+  animation: balloonFloatA 6.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-balloon-b {
+  animation: balloonFloatB 7.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-balloon-c {
+  animation: balloonFloatC 9.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-star-twinkle {
+  animation: starPulse 4.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-drawer-in {
+  animation: drawerReveal 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-panel-in {
+  animation: panelSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-balloon-a,
+  .animate-balloon-b,
+  .animate-balloon-c,
+  .animate-star-twinkle,
+  .animate-drawer-in,
+  .animate-panel-in {
+    animation: none !important;
+    transform: none !important;
+  }
 }
