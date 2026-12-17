@@ -15,6 +15,7 @@ import {
 import { LandingView, type ToolId } from "./components/LandingView";
 import { ToolWorkspace } from "./components/ToolWorkspace";
 import { HistoryView } from "./components/HistoryView";
+import { InfoPagesView, type InfoPageId } from "./components/InfoPagesView";
 import { PixelFourPointStar, PixelLogoL } from "./components/PixelArt";
 import {
   clearAllHistory,
@@ -23,7 +24,7 @@ import {
   type RecentHistoryItem,
 } from "./lib/history";
 
-type AppView = ToolId | "home" | "history";
+type AppView = ToolId | InfoPageId | "home" | "history";
 
 const VALID_VIEWS: AppView[] = [
   "home",
@@ -32,6 +33,9 @@ const VALID_VIEWS: AppView[] = [
   "rewrite",
   "transliteration",
   "history",
+  "about",
+  "blog",
+  "privacy",
 ];
 
 const THEME_STORAGE_KEY = "linguax_theme";
@@ -62,6 +66,12 @@ function viewLabel(view: AppView): string {
       return "Transliteration";
     case "history":
       return "History";
+    case "about":
+      return "About Us";
+    case "blog":
+      return "Blog";
+    case "privacy":
+      return "Privacy Policy";
   }
 }
 
@@ -507,7 +517,20 @@ export default function App() {
             onRestoreItem={(item) => navigateTo(item.tool, item)}
           />
         )}
-        {activeView !== "home" && activeView !== "history" && (
+        {(activeView === "about" ||
+          activeView === "blog" ||
+          activeView === "privacy") && (
+          <InfoPagesView
+            page={activeView}
+            onBack={handleBack}
+            onOpenTool={(tool) => navigateTo(tool)}
+            onNavigatePage={(page) => navigateTo(page)}
+          />
+        )}
+        {(activeView === "translator" ||
+          activeView === "grammar" ||
+          activeView === "rewrite" ||
+          activeView === "transliteration") && (
           <ToolWorkspace
             key={activeView}
             activeTool={activeView}
@@ -520,7 +543,155 @@ export default function App() {
 
       {/* Footer (extra bottom space on phone & tablet for bottom navigation dock) */}
       <footer className="bg-[#FAF6EF] dark:bg-[#141210] transition-colors duration-200 pb-20 lg:pb-0">
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-7 flex items-center justify-between gap-4">
+        {/* Multi-Column Brand, Navigate & Features Footer Section */}
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-9 sm:py-12 border-b border-[#E7E0D4] dark:border-[#2E2923]">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-10">
+            {/* Brand Column keeping existing PixelLogoL and LINGUAXX name */}
+            <div className="md:col-span-6 space-y-3">
+              <button
+                type="button"
+                onClick={() => navigateTo("home")}
+                className="inline-flex items-center gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A00] rounded-lg"
+              >
+                <PixelLogoL className="w-7 h-7" />
+                <span className="font-display text-[20px] sm:text-[21px] font-bold tracking-[-0.02em] text-[#171717] dark:text-[#F5F0E6]">
+                  LINGUAXX
+                </span>
+              </button>
+
+              <p className="text-[14px] sm:text-[14.5px] leading-[1.6] text-[#5F5B54] dark:text-[#ABA396] max-w-xs">
+                Words without barriers.
+                <br />
+                A smarter way to translate, correct, rewrite and transliterate.
+              </p>
+            </div>
+
+            {/* Navigate Column (including Privacy Policy moved from Resources) */}
+            <div className="md:col-span-3 space-y-3">
+              <h2 className="font-display text-[15px] font-bold text-[#171717] dark:text-[#F5F0E6]">
+                Navigate
+              </h2>
+              <ul className="space-y-2 text-[14px]">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo("home")}
+                    className={`transition-colors cursor-pointer ${
+                      activeView === "home"
+                        ? "text-[#EA580C] dark:text-[#FBBF24] font-semibold"
+                        : "text-[#5F5B54] dark:text-[#ABA396] hover:text-[#171717] dark:hover:text-[#F5F0E6]"
+                    }`}
+                  >
+                    Home
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo("about")}
+                    className={`transition-colors cursor-pointer ${
+                      activeView === "about"
+                        ? "text-[#EA580C] dark:text-[#FBBF24] font-semibold"
+                        : "text-[#5F5B54] dark:text-[#ABA396] hover:text-[#171717] dark:hover:text-[#F5F0E6]"
+                    }`}
+                  >
+                    About Us
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo("blog")}
+                    className={`transition-colors cursor-pointer ${
+                      activeView === "blog"
+                        ? "text-[#EA580C] dark:text-[#FBBF24] font-semibold"
+                        : "text-[#5F5B54] dark:text-[#ABA396] hover:text-[#171717] dark:hover:text-[#F5F0E6]"
+                    }`}
+                  >
+                    Blog
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo("privacy")}
+                    className={`transition-colors cursor-pointer ${
+                      activeView === "privacy"
+                        ? "text-[#EA580C] dark:text-[#FBBF24] font-semibold"
+                        : "text-[#5F5B54] dark:text-[#ABA396] hover:text-[#171717] dark:hover:text-[#F5F0E6]"
+                    }`}
+                  >
+                    Privacy Policy
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            {/* Features Column */}
+            <div className="md:col-span-3 space-y-3">
+              <h2 className="font-display text-[15px] font-bold text-[#171717] dark:text-[#F5F0E6]">
+                Features
+              </h2>
+              <ul className="space-y-2 text-[14px]">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo("translator")}
+                    className={`transition-colors cursor-pointer ${
+                      activeView === "translator"
+                        ? "text-[#EA580C] dark:text-[#FBBF24] font-semibold"
+                        : "text-[#5F5B54] dark:text-[#ABA396] hover:text-[#171717] dark:hover:text-[#F5F0E6]"
+                    }`}
+                  >
+                    Translator
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo("grammar")}
+                    className={`transition-colors cursor-pointer ${
+                      activeView === "grammar"
+                        ? "text-[#EA580C] dark:text-[#FBBF24] font-semibold"
+                        : "text-[#5F5B54] dark:text-[#ABA396] hover:text-[#171717] dark:hover:text-[#F5F0E6]"
+                    }`}
+                  >
+                    Grammar Checker
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo("rewrite")}
+                    className={`transition-colors cursor-pointer ${
+                      activeView === "rewrite"
+                        ? "text-[#EA580C] dark:text-[#FBBF24] font-semibold"
+                        : "text-[#5F5B54] dark:text-[#ABA396] hover:text-[#171717] dark:hover:text-[#F5F0E6]"
+                    }`}
+                  >
+                    AI Rewrite
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo("transliteration")}
+                    className={`transition-colors cursor-pointer ${
+                      activeView === "transliteration"
+                        ? "text-[#EA580C] dark:text-[#FBBF24] font-semibold"
+                        : "text-[#5F5B54] dark:text-[#ABA396] hover:text-[#171717] dark:hover:text-[#F5F0E6]"
+                    }`}
+                  >
+                    Transliteration
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Copyright & Star Bar */}
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-5 sm:py-6 flex items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 min-w-0">
             <button
               type="button"
